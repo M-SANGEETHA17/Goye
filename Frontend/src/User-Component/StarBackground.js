@@ -43,6 +43,19 @@ export default function StarBackground() {
     return starArray;
   }, []);
 
+  // Subtle, premium animated snowfall across the background
+  const snowflakes = useMemo(() => {
+    return Array.from({ length: 32 }).map((_, i) => ({
+      id: i,
+      left: `${(i * 3.1 + Math.random() * 2).toFixed(2)}%`,
+      size: (Math.random() * 3 + 2.5).toFixed(1), // 2.5px to 5.5px
+      opacity: (Math.random() * 0.45 + 0.35).toFixed(2), // 0.35 to 0.8
+      duration: (Math.random() * 6 + 7).toFixed(1), // 7s to 13s
+      delay: (Math.random() * 8).toFixed(1),
+      swayDuration: (Math.random() * 2 + 3).toFixed(1),
+    }));
+  }, []);
+
   return (
     <div 
       className="fixed inset-0 pointer-events-none z-[15] overflow-hidden select-none" 
@@ -59,6 +72,26 @@ export default function StarBackground() {
             transform: scale(1.2);
           }
         }
+
+        /* Subtle Christmas Snowfall Animations */
+        @keyframes gySnowFall {
+          0% {
+            transform: translateY(-20px);
+          }
+          100% {
+            transform: translateY(105vh);
+          }
+        }
+
+        @keyframes gySnowSway {
+          0%, 100% {
+            margin-left: -6px;
+          }
+          50% {
+            margin-left: 6px;
+          }
+        }
+
         @keyframes gyStarFloat {
           0%, 100% {
             transform: translateY(0px);
@@ -68,6 +101,25 @@ export default function StarBackground() {
           }
         }
       `}</style>
+
+      {/* Gentle Animated Snowflakes */}
+      {snowflakes.map((flake) => (
+        <div
+          key={`snow-${flake.id}`}
+          className="absolute rounded-full bg-white pointer-events-none"
+          style={{
+            top: '-20px',
+            left: flake.left,
+            width: `${flake.size}px`,
+            height: `${flake.size}px`,
+            opacity: flake.opacity,
+            boxShadow: `0 0 6px rgba(255, 255, 255, 0.8)`,
+            animation: `gySnowFall ${flake.duration}s linear infinite, gySnowSway ${flake.swayDuration}s ease-in-out infinite`,
+            animationDelay: `${flake.delay}s`,
+            willChange: 'transform',
+          }}
+        />
+      ))}
 
       {stars.map((star) => (
         <div

@@ -87,7 +87,9 @@ export default function AdminFreeUsers() {
 
   useEffect(() => {
     fetchFreeUsers();
-    const intervalId = setInterval(() => fetchFreeUsers(false), 60000);
+    const intervalId = setInterval(() => {
+      if (!document.hidden) fetchFreeUsers(false);
+    }, 60000);
     return () => clearInterval(intervalId);
   }, []);
 

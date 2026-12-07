@@ -4,6 +4,7 @@ import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaHeadset, FaWhatsapp, FaLinked
 import { FaXTwitter } from 'react-icons/fa6';
 import { SOCIAL_LINKS, FACEBOOK_URL, INSTAGRAM_URL } from './config/socialLinks';
 import { validateContactForm, buildContactMessage } from './utils/contactForm';
+import { ChristmasSideStickers } from './User-Component/ChristmasSideStickers';
 
 export default function Contact() {
     const navigate = useNavigate();
@@ -66,7 +67,7 @@ export default function Contact() {
     };
 
     return (
-        <div className="min-h-screen w-full bg-[#212122] py-12 px-4 sm:py-20 sm:px-6 overflow-x-hidden relative">
+        <div className="min-h-screen w-full bg-transparent pt-12 sm:pt-20 overflow-x-hidden relative">
 
             <style>{`
                 @keyframes gyFloat { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-24px) translateX(10px); } }
@@ -75,6 +76,12 @@ export default function Contact() {
                 @keyframes gyPopIn { 0% { opacity: 0; transform: translateY(28px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
                 @keyframes gyShine { 0% { transform: translateX(-120%) skewX(-12deg); } 100% { transform: translateX(220%) skewX(-12deg); } }
                 @keyframes gyRingPulse { 0% { transform: scale(0.7); opacity: 0.8; } 100% { transform: scale(2.1); opacity: 0; } }
+                @keyframes gySnowDrift { 
+                    0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+                    20% { opacity: 0.8; }
+                    80% { opacity: 0.8; }
+                    100% { transform: translateY(105vh) translateX(40px) rotate(360deg); opacity: 0; }
+                }
                 .gy-gradient-text { background-size: 200% auto; animation: gyGradientMove 6s ease-in-out infinite; }
                 .gy-pop { opacity: 0; animation: gyPopIn 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
                 .gy-shine-btn { position: relative; overflow: hidden; }
@@ -83,69 +90,178 @@ export default function Contact() {
                 .gy-tilt { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s ease; }
                 .gy-tilt:hover { transform: translateY(-10px) scale(1.02); }
                 .gy-ring { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid #25D366; animation: gyRingPulse 2s ease-out infinite; }
+                .gy-snow-flake {
+                    position: fixed;
+                    top: -30px;
+                    pointer-events: none;
+                    z-index: 5;
+                    user-select: none;
+                    animation-name: gySnowDrift;
+                    animation-timing-function: linear;
+                    animation-iteration-count: infinite;
+                }
             `}</style>
             
+            {/* Falling Snowflakes across Contact page */}
+            {[
+                { left: '7%', dur: '9s', delay: '0s', size: 'text-sm sm:text-base', opacity: 'opacity-40' },
+                { left: '19%', dur: '12s', delay: '2s', size: 'text-xs sm:text-sm', opacity: 'opacity-30' },
+                { left: '31%', dur: '8s', delay: '4s', size: 'text-base sm:text-lg', opacity: 'opacity-60' },
+                { left: '46%', dur: '14s', delay: '1s', size: 'text-xs', opacity: 'opacity-25' },
+                { left: '59%', dur: '10s', delay: '5s', size: 'text-sm sm:text-base', opacity: 'opacity-50' },
+                { left: '71%', dur: '11s', delay: '3s', size: 'text-xs sm:text-sm', opacity: 'opacity-35' },
+                { left: '83%', dur: '9s', delay: '6s', size: 'text-base sm:text-lg', opacity: 'opacity-55' },
+                { left: '93%', dur: '13s', delay: '2s', size: 'text-xs', opacity: 'opacity-30' },
+            ].map((snow, idx) => (
+                <div
+                    key={idx}
+                    className={`gy-snow-flake text-white ${snow.size} ${snow.opacity}`}
+                    style={{
+                        left: snow.left,
+                        animationDuration: snow.dur,
+                        animationDelay: snow.delay
+                    }}
+                >
+                    ❄
+                </div>
+            ))}
+
             {/* Animated Background Blobs */}
-            <div className="absolute top-0 left-4 sm:left-20 w-40 h-40 sm:w-72 sm:h-72 bg-[#25D366] rounded-full mix-blend-screen filter blur-3xl opacity-[0.12]" style={{ animation: 'gyFloat 9s ease-in-out infinite' }}></div>
+            <div className="absolute top-0 left-4 sm:left-20 w-40 h-40 sm:w-72 sm:h-72 bg-[#25D366] rounded-full mix-blend-screen filter blur-3xl opacity-[0.14]" style={{ animation: 'gyFloat 9s ease-in-out infinite' }}></div>
+            <div className="absolute top-48 right-4 sm:right-20 w-48 h-48 sm:w-80 sm:h-80 bg-red-600 rounded-full mix-blend-screen filter blur-3xl opacity-[0.12]" style={{ animation: 'gyFloat 10s ease-in-out infinite', animationDelay: '1.5s' }}></div>
             <div className="absolute bottom-20 right-4 sm:right-20 w-48 h-48 sm:w-96 sm:h-96 bg-[#128C7E] rounded-full mix-blend-screen filter blur-3xl opacity-[0.16]" style={{ animation: 'gyFloatSlow 11s ease-in-out infinite', animationDelay: '2s' }}></div>
 
-            <div className="max-w-7xl mx-auto relative z-10">
+            {/* Cute Die-Cut Christmas Stickers Staggered Along Left & Right Side Space */}
+            <ChristmasSideStickers variant="contact" />
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
                 
                 {/* Hero Section */}
                 <div className="text-center mb-10 sm:mb-16 animate-fade-in-up px-2">
-                    <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold text-white mb-4 sm:mb-6 tracking-tight break-words">
-                        Let's <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#128C7E] via-[#25D366] to-[#128C7E] gy-gradient-text">Connect.</span>
+                    <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold text-white mb-4 sm:mb-6 tracking-tight break-words relative inline-block">
+                        Let's <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#25D366] via-rose-400 to-[#25D366] gy-gradient-text">Connect.</span>
                     </h1>
                     <p className="text-base sm:text-lg md:text-2xl text-white/60 max-w-3xl mx-auto font-medium">
                         We're here to help you scale your business. Reach out to us for support, sales, or just to say hello!
                     </p>
                 </div>
 
-                {/* Contact Info Cards (Like About Page Grid) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 mb-12 sm:mb-20">
+                {/* Contact Info Cards (Santa's Cozy Winter Post Office) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8 mb-12 sm:mb-20">
                     
-                    {/* Email Card */}
-                    <div className="gy-pop gy-tilt bg-white/[0.04] backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg border border-white/10 hover:shadow-[0_20px_40px_rgba(37,211,102,0.22)] transition-all duration-300 flex flex-col items-center text-center group" style={{ animationDelay: '0ms' }}>
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#25D366]/10 text-[#25D366] rounded-full flex items-center justify-center mb-4 sm:mb-6 text-3xl sm:text-4xl group-hover:bg-[#25D366] group-hover:text-white transition-colors duration-300 group-hover:rotate-6">
-                            <FaEnvelope />
+                    {/* Email Card (Shape: Organic Diagonal Cut | Color: Pine Mint Frost) */}
+                    <div className="gy-pop gy-tilt group relative bg-gradient-to-br from-[#0c3f2d]/95 via-[#072a1e]/90 to-[#031710]/95 border-2 border-emerald-500/40 rounded-tl-[3.5rem] rounded-br-[3.5rem] rounded-tr-2xl rounded-bl-2xl p-6 sm:p-8 shadow-[0_20px_45px_rgba(0,0,0,0.5)] hover:shadow-[0_25px_50px_rgba(16,185,129,0.35)] hover:border-emerald-300 transition-all duration-500 hover:-translate-y-2 flex flex-col items-center text-center overflow-hidden" style={{ animationDelay: '0ms' }}>
+                        {/* Top Snow Cap */}
+                        <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden rounded-tl-[3.5rem]">
+                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                            </svg>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">Email Us</h3>
-                        <p className="text-white/50 mb-4">Our friendly team is here to help.</p>
+                        {/* Holly Berries */}
+                        <div className="absolute top-2.5 right-4 z-20 flex items-center select-none pointer-events-none">
+                            <span className="text-xs">🌿</span>
+                            <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)] -ml-0.5"></span>
+                            <span className="text-xs ml-1">✉️</span>
+                        </div>
+
+                        <div className="relative inline-block mb-4 sm:mb-6 mt-3">
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full flex items-center justify-center text-3xl sm:text-4xl shadow-lg backdrop-blur-md group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                                <FaEnvelope />
+                            </div>
+                            <span className="absolute -top-2 -right-1 text-base select-none animate-bounce" style={{ animationDuration: '3s' }}>
+                                🎅
+                            </span>
+                        </div>
+                        <h3 className="text-xl sm:text-2xl font-black text-white mb-2 group-hover:text-emerald-300 transition-colors">Email Us</h3>
+                        <p className="text-white/60 mb-4 text-sm sm:text-base">Our friendly team is here to help.</p>
                         <p className="text-lg sm:text-xl font-bold text-[#25D366] break-words">support@goye.in</p>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-2.5 bg-gradient-to-t from-white/20 to-transparent pointer-events-none"></div>
                     </div>
 
-                    {/* Phone Card */}
-                    <div className="gy-pop gy-tilt bg-white/[0.04] backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg border border-white/10 hover:shadow-[0_20px_40px_rgba(37,211,102,0.22)] transition-all duration-300 flex flex-col items-center text-center group" style={{ animationDelay: '120ms' }}>
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#25D366]/10 text-[#25D366] rounded-full flex items-center justify-center mb-4 sm:mb-6 text-3xl sm:text-4xl group-hover:bg-[#25D366] group-hover:text-white transition-colors duration-300 group-hover:rotate-6">
-                            <FaPhoneAlt />
+                    {/* Phone Card (Shape: Arched Royal Dome | Color: Velvet Crimson Ruby) */}
+                    <div className="gy-pop gy-tilt group relative bg-gradient-to-br from-[#4d0c15]/95 via-[#36070e]/90 to-[#1e0307]/95 border-2 border-rose-500/40 rounded-t-[3.5rem] rounded-b-2xl p-6 sm:p-8 shadow-[0_20px_45px_rgba(0,0,0,0.5)] hover:shadow-[0_25px_50px_rgba(244,63,94,0.35)] hover:border-rose-400 transition-all duration-500 hover:-translate-y-2 flex flex-col items-center text-center overflow-hidden" style={{ animationDelay: '120ms' }}>
+                        {/* Top Snow Cap */}
+                        <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden rounded-t-[3.5rem]">
+                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                            </svg>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">Call Us</h3>
-                        <p className="text-white/50 mb-4">24×7 Customer Support</p>
+                        {/* Holly Berries */}
+                        <div className="absolute top-2.5 right-4 z-20 flex items-center select-none pointer-events-none">
+                            <span className="text-xs">🌿</span>
+                            <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)] -ml-0.5"></span>
+                            <span className="text-xs ml-1">📞</span>
+                        </div>
+
+                        <div className="relative inline-block mb-4 sm:mb-6 mt-3">
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-rose-500/20 text-rose-300 border border-rose-400/40 rounded-full flex items-center justify-center text-3xl sm:text-4xl shadow-lg backdrop-blur-md group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                                <FaPhoneAlt />
+                            </div>
+                            <span className="absolute -top-2 -right-1 text-base select-none animate-bounce" style={{ animationDuration: '3.2s' }}>
+                                🎅
+                            </span>
+                        </div>
+                        <h3 className="text-xl sm:text-2xl font-black text-white mb-2 group-hover:text-rose-300 transition-colors">Call Us</h3>
+                        <p className="text-white/60 mb-4 text-sm sm:text-base">24×7 Customer Support</p>
                         <div className="flex flex-col gap-1">
-                            <p className="text-lg sm:text-xl font-bold text-[#25D366] break-words">+91 99430 42369</p>
-                            <p className="text-lg sm:text-xl font-bold text-[#25D366] break-words">+91 81480 42369</p>
+                            <p className="text-lg sm:text-xl font-bold text-rose-300 break-words">+91 99430 42369</p>
+                            <p className="text-lg sm:text-xl font-bold text-rose-300 break-words">+91 81480 42369</p>
                         </div>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-2.5 bg-gradient-to-t from-white/20 to-transparent pointer-events-none"></div>
                     </div>
 
-                    {/* Support Card */}
-                    <div className="gy-pop gy-tilt bg-white/[0.04] backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg border border-white/10 hover:shadow-[0_20px_40px_rgba(37,211,102,0.22)] transition-all duration-300 flex flex-col items-center text-center group" style={{ animationDelay: '240ms' }}>
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#25D366]/10 text-[#25D366] rounded-full flex items-center justify-center mb-4 sm:mb-6 text-3xl sm:text-4xl group-hover:bg-[#25D366] group-hover:text-white transition-colors duration-300 group-hover:rotate-6">
-                            <FaHeadset />
+                    {/* Support Card (Shape: Inverted Organic Diagonal Cut | Color: Midnight Sapphire / Starry Teal) */}
+                    <div className="gy-pop gy-tilt group relative bg-gradient-to-br from-[#092938]/95 via-[#051a24]/90 to-[#020d12]/95 border-2 border-cyan-400/40 rounded-tr-[3.5rem] rounded-bl-[3.5rem] rounded-tl-2xl rounded-br-2xl p-6 sm:p-8 shadow-[0_20px_45px_rgba(0,0,0,0.5)] hover:shadow-[0_25px_50px_rgba(6,182,212,0.35)] hover:border-cyan-300 transition-all duration-500 hover:-translate-y-2 flex flex-col items-center text-center overflow-hidden" style={{ animationDelay: '240ms' }}>
+                        {/* Top Snow Cap */}
+                        <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden rounded-tr-[3.5rem]">
+                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                            </svg>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">Get Support</h3>
-                        <p className="text-white/50 mb-4">We're here whenever you need help.</p>
-                        <p className="text-lg sm:text-xl font-bold text-[#25D366] break-words">24/7 Assistance</p>
+                        {/* Holly Berries */}
+                        <div className="absolute top-2.5 right-4 z-20 flex items-center select-none pointer-events-none">
+                            <span className="text-xs">🌿</span>
+                            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)] -ml-0.5"></span>
+                            <span className="text-xs ml-1">🎧</span>
+                        </div>
+
+                        <div className="relative inline-block mb-4 sm:mb-6 mt-3">
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 rounded-full flex items-center justify-center text-3xl sm:text-4xl shadow-lg backdrop-blur-md group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                                <FaHeadset />
+                            </div>
+                            <span className="absolute -top-2 -right-1 text-base select-none animate-bounce" style={{ animationDuration: '2.8s' }}>
+                                ⭐
+                            </span>
+                        </div>
+                        <h3 className="text-xl sm:text-2xl font-black text-white mb-2 group-hover:text-cyan-300 transition-colors">Get Support</h3>
+                        <p className="text-white/60 mb-4 text-sm sm:text-base">We're here whenever you need help.</p>
+                        <p className="text-lg sm:text-xl font-bold text-cyan-400 break-words">24/7 Assistance</p>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-2.5 bg-gradient-to-t from-white/20 to-transparent pointer-events-none"></div>
                     </div>
 
                 </div>
 
-                {/* Premium Contact Form Section */}
-                <div className="gy-pop max-w-4xl mx-auto bg-white/[0.04] backdrop-blur-2xl rounded-[1.5rem] sm:rounded-[3rem] shadow-2xl p-5 sm:p-10 md:p-16 border border-[#25D366]/15 relative overflow-hidden" style={{ animationDelay: '150ms' }}>
+                {/* Premium Contact Form Section (Cozy Winter Post Office Form) */}
+                <div className="gy-pop max-w-4xl mx-auto bg-white/[0.04] backdrop-blur-2xl rounded-[1.5rem] sm:rounded-[3rem] shadow-2xl p-5 sm:p-10 md:p-16 border border-emerald-500/30 relative overflow-hidden" style={{ animationDelay: '150ms' }}>
                     
+                    {/* Top Snow Cap on Form Container */}
+                    <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden">
+                        <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-90">
+                            <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                        </svg>
+                    </div>
+
                     {/* Decorative element inside form */}
-                    <div className="absolute -top-24 -right-24 w-48 h-48 bg-[#25D366] rounded-full mix-blend-screen filter blur-3xl opacity-[0.12]" style={{ animation: 'gyFloat 8s ease-in-out infinite' }}></div>
+                    <div className="absolute -top-24 -right-24 w-48 h-48 bg-[#25D366] rounded-full mix-blend-screen filter blur-3xl opacity-[0.14]" style={{ animation: 'gyFloat 8s ease-in-out infinite' }}></div>
+                    <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-rose-600 rounded-full mix-blend-screen filter blur-3xl opacity-[0.12]" style={{ animation: 'gyFloatSlow 9s ease-in-out infinite' }}></div>
 
                     <div className="text-center mb-8 sm:mb-12">
+                        <div className="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-bold uppercase tracking-wider mb-2">
+                            <span>📮</span> Winter Helpdesk Mailbox
+                        </div>
                         <h2 className="text-2xl sm:text-4xl font-extrabold text-white mb-3 sm:mb-4">Send us a Message</h2>
                         <p className="text-sm sm:text-base text-white/60">Fill out the form below and we'll get back to you shortly.</p>
                     </div>
@@ -219,7 +335,7 @@ export default function Contact() {
             </div>
 
             {/* ================= FOOTER ================= */}
-            <footer className="relative bg-[#212122] mt-20 border-t border-white/5">
+            <footer className="relative z-20 w-full bg-[#0B1110]/95 mt-16 sm:mt-20 border-t border-white/10 backdrop-blur-xl">
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#25D366]/50 to-transparent"></div>
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">

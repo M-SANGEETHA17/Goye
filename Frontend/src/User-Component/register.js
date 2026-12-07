@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash, FaUser, FaEnvelope, FaLock, FaTimes, FaArrowRight, FaPhone, FaMapMarkerAlt, FaBuilding, FaBriefcase } from "react-icons/fa";
 import API_BASE_URL from "../config";
+import { AuthCornerWelcomeBadges } from "./ChristmasSideStickers";
 
 const BUBBLE_PATTERN = `<svg xmlns='http://www.w3.org/2000/svg' width='84' height='84'><path d='M16 12h34a7 7 0 017 7v16a7 7 0 01-7 7H30l-9 8v-8h-5a7 7 0 01-7-7V19a7 7 0 017-7z' fill='none' stroke='#25D366' stroke-opacity='0.06' stroke-width='1.4'/></svg>`;
 const BUBBLE_BG = `data:image/svg+xml,${encodeURIComponent(BUBBLE_PATTERN)}`;
@@ -162,6 +163,12 @@ export default function Register() {
         .gy-status-dot {
           animation: gy-pulse 2s ease-in-out infinite;
         }
+        @keyframes gySnowDrift {
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+          20% { opacity: 0.8; }
+          80% { opacity: 0.8; }
+          100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
         @keyframes gy-pulse {
           0%, 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0.55); }
           50% { box-shadow: 0 0 0 5px rgba(37,211,102,0); }
@@ -188,6 +195,28 @@ export default function Register() {
       `}</style>
 
       <div className="gy-reg-bg" />
+      {/* Christmas Snowflakes */}
+      {[
+        { left: '8%', dur: '9s', delay: '0s', size: 'text-sm' },
+        { left: '22%', dur: '12s', delay: '2s', size: 'text-xs' },
+        { left: '40%', dur: '8s', delay: '4s', size: 'text-base' },
+        { left: '60%', dur: '10s', delay: '1s', size: 'text-xs' },
+        { left: '78%', dur: '11s', delay: '3s', size: 'text-sm' },
+        { left: '92%', dur: '9s', delay: '5s', size: 'text-base' },
+      ].map((s, i) => (
+        <div
+          key={i}
+          className={`fixed top-[-20px] pointer-events-none select-none text-white/40 ${s.size} z-10`}
+          style={{
+            left: s.left,
+            animation: `gySnowDrift ${s.dur} linear infinite`,
+            animationDelay: s.delay
+          }}
+        >
+          ❄
+        </div>
+      ))}
+
       <div
         className="gy-reg-glow"
         style={{ width: 320, height: 320, background: C.greenDeep, opacity: 0.18, top: -100, right: -100 }}
@@ -197,8 +226,12 @@ export default function Register() {
         style={{ width: 360, height: 360, background: C.greenDark, opacity: 0.22, bottom: -120, left: -120 }}
       />
 
+
+
+      <AuthCornerWelcomeBadges show={show} wideCard />
+
       <div
-        className="gy-reg-card w-full max-w-2xl bg-[#0B140E]/95 border border-[#25D366]/30 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(37,211,102,0.15)] p-7 sm:p-10 backdrop-blur-2xl relative z-10 transition-all duration-500 ease-out my-6"
+        className="gy-reg-card w-full max-w-2xl bg-[#0B140E]/95 border-2 border-emerald-400/40 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(37,211,102,0.25)] p-7 sm:p-10 backdrop-blur-2xl relative z-10 transition-all duration-500 ease-out my-6" 
         style={{
           opacity: show ? 1 : 0,
           transform: show ? "scale(1) translateY(0)" : "scale(0.94) translateY(16px)",
@@ -214,22 +247,19 @@ export default function Register() {
         </button>
 
         <div className="text-center mb-7">
-          <div className="relative w-16 h-16 mx-auto mb-3">
-            <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center p-2 shadow-[0_0_25px_rgba(37,211,102,0.3)] transition-transform duration-300 hover:scale-105 border border-[#25D366]/40"
-              style={{ background: `linear-gradient(135deg, ${C.green}, ${C.greenDeep})` }}
-            >
-              <img src="/Goye.png" alt="Goye Logo" className="w-11 h-11 object-contain" />
-            </div>
-            <span
-              className="gy-status-dot absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2"
-              style={{ background: C.green, borderColor: C.panel }}
+          {/* Goye Brand Logo */}
+          <div className="relative w-20 h-20 mx-auto mb-3">
+            <img
+              src="/Goye.png"
+              alt="Goye Logo"
+              loading="eager"
+              fetchPriority="high"
+              decoding="sync"
+              className="w-20 h-20 rounded-3xl object-contain bg-[#0E1813] p-2.5 border-2 border-emerald-400/60 shadow-[0_0_30px_rgba(37,211,102,0.35)] transition-transform duration-300 hover:scale-105"
             />
           </div>
 
-          <span className="text-[11px] uppercase tracking-widest font-extrabold text-[#25D366] bg-[#25D366]/10 px-3.5 py-1 rounded-full border border-[#25D366]/30 inline-block mb-3">
-            👑 SUBSCRIBED USER
-          </span>
+
 
           <h1 className="gy-reg-heading text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-['Space_Grotesk',sans-serif]">
             Create Your Subscription Account

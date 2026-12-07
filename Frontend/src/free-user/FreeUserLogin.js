@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaUserShield, FaArrowRight, FaSpinner, FaCrown, FaTimes } from "react-icons/fa";
 
 import API_BASE_URL from "../config";
+import { AuthCornerWelcomeBadges } from "../User-Component/ChristmasSideStickers";
 
 export default function FreeUserLogin() {
   const navigate = useNavigate();
@@ -137,7 +138,37 @@ export default function FreeUserLogin() {
         fontFamily: "'Inter', sans-serif",
       }}
     >
+      {/* Christmas Snowflakes */}
+      {[
+        { left: '8%', dur: '9s', delay: '0s', size: 'text-sm' },
+        { left: '22%', dur: '12s', delay: '2s', size: 'text-xs' },
+        { left: '40%', dur: '8s', delay: '4s', size: 'text-base' },
+        { left: '60%', dur: '10s', delay: '1s', size: 'text-xs' },
+        { left: '78%', dur: '11s', delay: '3s', size: 'text-sm' },
+        { left: '92%', dur: '9s', delay: '5s', size: 'text-base' },
+      ].map((s, i) => (
+        <div
+          key={i}
+          className={`fixed top-[-20px] pointer-events-none select-none text-white/40 ${s.size} z-10`}
+          style={{
+            left: s.left,
+            animation: `gySnowDrift ${s.dur} linear infinite`,
+            animationDelay: s.delay
+          }}
+        >
+          ❄
+        </div>
+      ))}
+
       {/* Background Decorative Ambient Glows */}
+            <style>{`
+        @keyframes gySnowDrift {
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+          20% { opacity: 0.8; }
+          80% { opacity: 0.8; }
+          100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+      `}</style>
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#25D366]/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* High-End VIP Subscribed Member Modal (Interactive, No Auto-Redirect) */}
@@ -186,6 +217,8 @@ export default function FreeUserLogin() {
           </div>
         </div>
       )}
+
+      <AuthCornerWelcomeBadges />
 
       {/* Main Glassmorphic Login Card */}
       <div className="w-full max-w-md bg-[#0B140E]/95 border border-[#25D366]/30 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(37,211,102,0.15)] p-8 sm:p-10 backdrop-blur-2xl relative z-10 animate-fade-in">

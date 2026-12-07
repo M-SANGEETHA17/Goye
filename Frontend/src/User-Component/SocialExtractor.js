@@ -1,3 +1,5 @@
+import ChristmasCornerSanta from './ChristmasCornerSanta';
+import { ChristmasHeroHat } from './ChristmasSideStickers';
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import io from "socket.io-client";
@@ -507,8 +509,44 @@ export default function SocialExtractor() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B141A] text-white pt-24 pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen bg-transparent text-white pt-24 pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background Glow Orbs */}
+      <style>{`
+        @keyframes gyBaubleSway {
+          0%, 100% { transform: rotate(-5deg); }
+          50% { transform: rotate(5deg); }
+        }
+        @keyframes gySnowDriftScraper { 
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+          20% { opacity: 0.8; }
+          80% { opacity: 0.8; }
+          100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+      `}</style>
+
+      {/* Falling Snowflakes */}
+      {[
+        { left: '6%', dur: '9s', delay: '0s', size: 'text-sm' },
+        { left: '18%', dur: '12s', delay: '2s', size: 'text-xs' },
+        { left: '32%', dur: '8s', delay: '4s', size: 'text-base' },
+        { left: '50%', dur: '10s', delay: '1s', size: 'text-xs' },
+        { left: '68%', dur: '11s', delay: '3s', size: 'text-sm' },
+        { left: '84%', dur: '9s', delay: '5s', size: 'text-base' },
+        { left: '94%', dur: '13s', delay: '2s', size: 'text-xs' },
+      ].map((s, i) => (
+        <div
+          key={i}
+          className={`fixed top-[-20px] pointer-events-none select-none text-white/40 ${s.size} z-10`}
+          style={{
+            left: s.left,
+            animation: `gySnowDriftScraper ${s.dur} linear infinite`,
+            animationDelay: s.delay
+          }}
+        >
+          ❄
+        </div>
+      ))}
+
       <div className="absolute top-10 left-1/4 w-96 h-96 bg-[#25D366]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-[#00E599]/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -566,20 +604,163 @@ export default function SocialExtractor() {
         
         {/* Top Centered Header */}
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] text-xs font-black uppercase tracking-wider mb-3 backdrop-blur-md shadow-[0_0_15px_rgba(37,211,102,0.15)]">
-            <span className="w-2 h-2 rounded-full bg-[#25D366] animate-ping" />
-            PRO FEATURE • SOCIAL EXTRACTOR
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-            Social Media Lead Extractor
+            <ChristmasHeroHat
+              hatSrc="/social-extractor-santa-hat.png"
+              hatStyle={{ transform: "translateX(-48%) rotate(-48deg)" }}
+              hatClassName="pointer-events-none select-none absolute bottom-[calc(100%-17px)] sm:bottom-[calc(100%-20px)] lg:bottom-[calc(100%-23px)] left-1/2 w-9 sm:w-11 lg:w-[52px] max-w-none h-auto drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] z-20"
+            >
+              S
+            </ChristmasHeroHat>ocial Media Lead Extractor
           </h1>
           <p className="text-white/60 text-xs sm:text-sm md:text-base mt-2.5 leading-relaxed">
             Extract verified public WhatsApp phone numbers, emails & channels across Instagram, YouTube & Facebook in real-time.
           </p>
+
+          
         </div>
 
+        <style>{`
+          @keyframes gyMeltDrop {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 0.9; transform: translateY(3px) scale(1); }
+            80% { opacity: 0.55; }
+            100% { transform: translateY(24px) scale(0.65); opacity: 0; }
+          }
+        `}</style>
         {/* Search & Platform Filter Card */}
-        <div className="bg-[#111B21]/90 border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl mb-8 space-y-6">
+        <div className="relative bg-[#0d1a14]/90 border border-emerald-500/25 hover:border-emerald-500/40 rounded-2xl sm:rounded-3xl p-5 pt-11 sm:p-7 sm:pt-12 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-2xl mb-8 space-y-6">
+          {/* 3D Creamy Melting Ice-Cream Snow Cap wrapping Card Top & Corners */}
+          <div className="absolute -top-3 sm:-top-4 -inset-x-1.5 !mt-0 h-[56px] sm:h-[64px] pointer-events-none z-10 select-none overflow-visible" aria-hidden="true">
+            {(() => {
+              const desktopSnowPath =
+                'M 2,34 C 1,14 15,5 46,5 C 140,5 220,3 310,6 C 410,9 495,10 595,6 C 695,2 785,6 885,8 C 985,10 1070,4 1154,5 C 1185,5 1199,14 1198,34 C 1197,44 1190,48 1182,44 C 1176,41 1178,30 1170,26 C 1152.6,26 1146.8,44 1142,44 C 1135.9,44 1128.3,22 1106,22 C 1078.7,22 1069.5,50 1062,50 C 1054.2,50 1044.5,22 1016,22 C 982.5,22 971.2,61 962,61 C 952.8,61 941.5,24 908,24 C 879.5,24 869.8,40 862,40 C 854.2,40 844.5,22 816,22 C 780.0,22 767.9,66 758,66 C 748.1,66 736.0,22 700,22 C 662.8,22 666.4,42 640,42 C 613.6,42 617.2,24 580,24 C 541.6,24 528.5,56 518,56 C 508.5,56 496.7,22 462,22 C 424.8,22 428.4,35 402,35 C 374.7,35 378.4,23 340,23 C 307.8,23 296.8,46 288,46 C 279.5,46 269.0,22 238,22 C 203.3,22 206.6,37 182,37 C 156.5,37 160.0,22 124,22 C 93.0,22 82.5,42 74,42 C 66.5,42 57.3,26 30,26 C 18,30 18,42 12,45 C 5,47 2,42 2,34 Z';
+              const mobileSnowPath =
+                'M 2,30 C 1,12 14,4 42,4 C 125,4 185,2 255,5 C 330,8 395,3 458,4 C 486,4 499,12 498,30 C 497,39 491,43 484,40 C 479,38 480,28 472,24 C 449.7,24 442.1,42 436,42 C 429.2,42 420.8,21 396,21 C 366.2,21 356.2,52 348,52 C 339.5,52 329.0,21 298,21 C 265.8,21 268.9,38 246,38 C 223.1,38 226.2,21 194,21 C 161.8,21 150.8,54 142,54 C 133.5,54 123.0,21 92,21 C 67.2,21 58.8,40 52,40 C 47.6,40 42.1,24 26,24 C 16,28 16,38 10,41 C 5,43 2,38 2,30 Z';
+
+              return (
+                <>
+                  {/* Desktop / Tablet 3D Flowing Snow & Ice Cap */}
+                  <svg
+                    viewBox="0 0 1200 72"
+                    preserveAspectRatio="none"
+                    className="hidden sm:block w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.58)]"
+                  >
+                    <defs>
+                      <linearGradient id="socSnowCreamGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#FFFFFF" />
+                        <stop offset="40%" stopColor="#F4F8FC" />
+                        <stop offset="78%" stopColor="#E3EEF6" />
+                        <stop offset="100%" stopColor="#C9DBE9" />
+                      </linearGradient>
+                      <radialGradient id="socSnowBulbGlow" cx="40%" cy="35%" r="60%">
+                        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                        <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.38" />
+                        <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                      </radialGradient>
+                      <filter id="socSnowBlurSoft" x="-10%" y="-25%" width="120%" height="150%">
+                        <feGaussianBlur stdDeviation="2.6" />
+                      </filter>
+                      <filter id="socSnowBlurRim" x="-10%" y="-25%" width="120%" height="150%">
+                        <feGaussianBlur stdDeviation="3.8" />
+                      </filter>
+                      <clipPath id="socSnowClipD">
+                        <path d={desktopSnowPath} />
+                      </clipPath>
+                    </defs>
+                    <path d={desktopSnowPath} fill="url(#socSnowCreamGrad)" />
+                    <g clipPath="url(#socSnowClipD)">
+                      <path d={desktopSnowPath} fill="none" stroke="#9AB5CC" strokeWidth="7.5" opacity="0.52" filter="url(#socSnowBlurRim)" />
+                      <path
+                        d="M 40,9 C 145,8 225,7 320,10 C 430,13 520,11 630,8 C 745,6 840,12 940,10 C 1030,8 1100,7 1158,9"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        opacity="0.95"
+                        filter="url(#socSnowBlurSoft)"
+                      />
+                      <ellipse cx="286" cy="36" rx="6" ry="8" fill="url(#socSnowBulbGlow)" />
+                      <ellipse cx="515" cy="43" rx="7" ry="11" fill="url(#socSnowBulbGlow)" />
+                      <ellipse cx="755" cy="50" rx="8" ry="13" fill="url(#socSnowBulbGlow)" />
+                      <ellipse cx="959" cy="47" rx="7.5" ry="12" fill="url(#socSnowBulbGlow)" />
+                      <ellipse cx="1059" cy="39" rx="6.5" ry="9" fill="url(#socSnowBulbGlow)" />
+                    </g>
+                  </svg>
+                  {/* Mobile Compact 3D Flowing Snow & Ice Cap */}
+                  <svg
+                    viewBox="0 0 500 68"
+                    preserveAspectRatio="none"
+                    className="block sm:hidden w-full h-full overflow-visible drop-shadow-[0_5px_8px_rgba(0,0,0,0.55)]"
+                  >
+                    <defs>
+                      <linearGradient id="socSnowCreamGradM" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#FFFFFF" />
+                        <stop offset="42%" stopColor="#F4F8FC" />
+                        <stop offset="80%" stopColor="#E3EEF6" />
+                        <stop offset="100%" stopColor="#C9DBE9" />
+                      </linearGradient>
+                      <radialGradient id="socSnowBulbGlowM" cx="40%" cy="35%" r="60%">
+                        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                        <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.38" />
+                        <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                      </radialGradient>
+                      <filter id="socSnowBlurSoftM" x="-10%" y="-25%" width="120%" height="150%">
+                        <feGaussianBlur stdDeviation="2.2" />
+                      </filter>
+                      <filter id="socSnowBlurRimM" x="-10%" y="-25%" width="120%" height="150%">
+                        <feGaussianBlur stdDeviation="3.2" />
+                      </filter>
+                      <clipPath id="socSnowClipM">
+                        <path d={mobileSnowPath} />
+                      </clipPath>
+                    </defs>
+                    <path d={mobileSnowPath} fill="url(#socSnowCreamGradM)" />
+                    <g clipPath="url(#socSnowClipM)">
+                      <path d={mobileSnowPath} fill="none" stroke="#9AB5CC" strokeWidth="6.5" opacity="0.52" filter="url(#socSnowBlurRimM)" />
+                      <path
+                        d="M 38,8 C 130,7 210,6 300,9 C 375,11 425,7 462,8"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        strokeWidth="6.5"
+                        strokeLinecap="round"
+                        opacity="0.95"
+                        filter="url(#socSnowBlurSoftM)"
+                      />
+                      <ellipse cx="140" cy="40" rx="6.5" ry="10" fill="url(#socSnowBulbGlowM)" />
+                      <ellipse cx="346" cy="39" rx="6.5" ry="9.5" fill="url(#socSnowBulbGlowM)" />
+                    </g>
+                  </svg>
+                </>
+              );
+            })()}
+            {/* Subtle Falling Snow Droplets from Drip Tips */}
+            {[
+              { left: '43.1%', delay: '0s', dur: '3.4s' },
+              { left: '63.1%', delay: '1.1s', dur: '3.7s' },
+              { left: '80.1%', delay: '0.5s', dur: '3.3s' },
+            ].map((drop, idx) => (
+              <span
+                key={idx}
+                className="absolute top-12 sm:top-14 w-1 h-1.5 rounded-full bg-gradient-to-b from-white to-sky-200 shadow-[0_0_5px_rgba(255,255,255,0.75)]"
+                style={{
+                  left: drop.left,
+                  animation: `gyMeltDrop ${drop.dur} ease-in infinite`,
+                  animationDelay: drop.delay,
+                }}
+              />
+            ))}
+          </div>
+          {/* North Pole Polar Wax Seal Stamp */}
+          <div className="absolute -top-1.5 -right-1.5 !mt-0 z-20 pointer-events-none select-none -rotate-6">
+            <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full p-[2px] bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-[0_4px_16px_rgba(245,158,11,0.4)] border border-amber-200/60 overflow-hidden">
+              <img src="/santashield.jpg" alt="Christmas Stamp" className="w-full h-full rounded-full object-cover" />
+              <div className="absolute inset-0 rounded-full border border-dashed border-amber-100/90 pointer-events-none" />
+              <span className="absolute -bottom-0.5 inset-x-0 text-center text-[7.5px] font-black uppercase tracking-tighter bg-emerald-950/90 text-emerald-300 border-t border-emerald-400/40 py-0.5">
+                ★ SEAL
+              </span>
+            </div>
+          </div>
           
           {/* Tier 1: Platform Selector */}
           <div>
@@ -762,7 +943,9 @@ export default function SocialExtractor() {
         </div>
 
         {/* Results Container */}
-        <div className="bg-[#111B21]/90 border border-white/10 rounded-2xl sm:rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-xl overflow-hidden">
+        <div className="relative bg-[#0b1712]/90 border border-emerald-500/25 rounded-2xl sm:rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-2xl overflow-hidden">
+          {/* Subtle Crystalline Frost Line */}
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent pointer-events-none" />
           
           {/* Table Header Filter Bar with integrated Export to CSV */}
           <div className="p-3 sm:p-5 border-b border-white/10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4 bg-white/[0.02]">
@@ -1019,6 +1202,8 @@ export default function SocialExtractor() {
         </div>
 
       </div>
+      {/* Christmas 3D Dancing Santa in Bottom Corner */}
+      <ChristmasCornerSanta />
     </div>
   );
 }

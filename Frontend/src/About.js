@@ -7,6 +7,7 @@ import {
     FaWhatsapp, FaPaperPlane, FaFileCsv, FaRegClock, 
     FaFileAlt, FaTachometerAlt, FaUsersCog, FaMobileAlt, FaCog, FaLock, FaHeadset, FaGift, FaBolt, FaGem, FaCoins
 } from 'react-icons/fa';
+import { ChristmasSideStickers, ChristmasHeroHat } from './User-Component/ChristmasSideStickers';
 
 export default function About() {
     const navigate = useNavigate();
@@ -310,7 +311,7 @@ export default function About() {
         }
     }, [modalPlan]);
     return (
-        <div className="min-h-screen w-full bg-[#212122] py-12 px-4 sm:py-20 sm:px-6 overflow-x-hidden relative">
+        <div className="min-h-screen w-full bg-transparent pt-12 sm:pt-20 overflow-x-hidden relative">
 
             <style>{`
                 @keyframes gyFloat { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-24px) translateX(10px); } }
@@ -318,6 +319,12 @@ export default function About() {
                 @keyframes gyGradientMove { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
                 @keyframes gyPopIn { 0% { opacity: 0; transform: translateY(28px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
                 @keyframes gyShine { 0% { transform: translateX(-120%) skewX(-12deg); } 100% { transform: translateX(220%) skewX(-12deg); } }
+                @keyframes gySnowDrift { 
+                    0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+                    20% { opacity: 0.8; }
+                    80% { opacity: 0.8; }
+                    100% { transform: translateY(105vh) translateX(40px) rotate(360deg); opacity: 0; }
+                }
                 .gy-gradient-text { background-size: 200% auto; animation: gyGradientMove 6s ease-in-out infinite; }
                 .gy-pop { opacity: 0; animation: gyPopIn 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
                 .gy-shine-btn { position: relative; overflow: hidden; }
@@ -329,61 +336,212 @@ export default function About() {
                 @keyframes gyFadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
                 .gy-modal-pop { animation: gyModalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
                 .gy-fade-in { animation: gyFadeIn 0.25s ease-out forwards; }
+                .gy-snow-flake {
+                    position: fixed;
+                    top: -30px;
+                    pointer-events: none;
+                    z-index: 5;
+                    user-select: none;
+                    animation-name: gySnowDrift;
+                    animation-timing-function: linear;
+                    animation-iteration-count: infinite;
+                }
             `}</style>
             
+            {/* Falling Snowflakes across the page */}
+            {[
+                { left: '5%', dur: '9s', delay: '0s', size: 'text-sm sm:text-base', opacity: 'opacity-40' },
+                { left: '15%', dur: '12s', delay: '2s', size: 'text-xs sm:text-sm', opacity: 'opacity-30' },
+                { left: '25%', dur: '8s', delay: '4s', size: 'text-base sm:text-lg', opacity: 'opacity-60' },
+                { left: '38%', dur: '14s', delay: '1s', size: 'text-xs', opacity: 'opacity-25' },
+                { left: '50%', dur: '10s', delay: '5s', size: 'text-sm sm:text-base', opacity: 'opacity-50' },
+                { left: '62%', dur: '11s', delay: '3s', size: 'text-xs sm:text-sm', opacity: 'opacity-35' },
+                { left: '74%', dur: '9s', delay: '6s', size: 'text-base sm:text-lg', opacity: 'opacity-55' },
+                { left: '85%', dur: '13s', delay: '2s', size: 'text-xs', opacity: 'opacity-30' },
+                { left: '94%', dur: '10s', delay: '4s', size: 'text-sm sm:text-base', opacity: 'opacity-45' },
+            ].map((snow, idx) => (
+                <div
+                    key={idx}
+                    className={`gy-snow-flake text-white ${snow.size} ${snow.opacity}`}
+                    style={{
+                        left: snow.left,
+                        animationDuration: snow.dur,
+                        animationDelay: snow.delay
+                    }}
+                >
+                    ❄
+                </div>
+            ))}
+
             {/* Background Decorations */}
-            <div className="absolute top-0 left-4 sm:left-20 w-40 h-40 sm:w-72 sm:h-72 bg-[#25D366] rounded-full mix-blend-screen filter blur-3xl opacity-[0.12]" style={{ animation: 'gyFloat 9s ease-in-out infinite' }}></div>
+            <div className="absolute top-0 left-4 sm:left-20 w-40 h-40 sm:w-72 sm:h-72 bg-[#25D366] rounded-full mix-blend-screen filter blur-3xl opacity-[0.14]" style={{ animation: 'gyFloat 9s ease-in-out infinite' }}></div>
+            <div className="absolute top-48 right-4 sm:right-20 w-48 h-48 sm:w-80 sm:h-80 bg-red-600 rounded-full mix-blend-screen filter blur-3xl opacity-[0.12]" style={{ animation: 'gyFloat 10s ease-in-out infinite', animationDelay: '1.5s' }}></div>
             <div className="absolute bottom-20 right-4 sm:right-20 w-48 h-48 sm:w-96 sm:h-96 bg-[#128C7E] rounded-full mix-blend-screen filter blur-3xl opacity-[0.16]" style={{ animation: 'gyFloatSlow 11s ease-in-out infinite', animationDelay: '2s' }}></div>
 
-            <div className="max-w-7xl mx-auto relative z-10">
+            {/* Cute Die-Cut Christmas Stickers Staggered Evenly From Top to Bottom Along Left & Right Side Space */}
+            <ChristmasSideStickers variant="about" />
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
                 
                 {/* Hero Section */}
-                <div className="text-center mb-12 sm:mb-20 animate-fade-in-up px-2">
-                    <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold text-white mb-4 sm:mb-6 tracking-tight break-words">
-                        About <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#128C7E] via-[#25D366] to-[#128C7E] gy-gradient-text">Goye.</span>
+                <div className="text-center mb-10 sm:mb-16 animate-fade-in-up px-2">
+                    <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold text-white mb-4 sm:mb-6 tracking-tight break-words relative inline-block">
+                        <ChristmasHeroHat>A</ChristmasHeroHat>bout <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#25D366] via-rose-400 to-[#25D366] gy-gradient-text">Goye.</span>
                     </h1>
                     <p className="text-base sm:text-lg md:text-2xl text-white/60 max-w-3xl mx-auto font-medium">
                         Revolutionizing the way businesses communicate. Reach thousands of customers instantly with our secure, fast, and reliable WhatsApp bulk sender platform.
                     </p>
                 </div>
 
-                {/* Features Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 mb-12 sm:mb-20">
+                {/* Features Grid (4 Cards with Distinct Unique Shapes & Varied Color Themes) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 mb-12 sm:mb-20">
                     
-                    {/* Card 1 */}
-                    <div className="gy-pop gy-tilt bg-white/[0.04] backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg border border-white/10 hover:shadow-[0_20px_40px_rgba(37,211,102,0.22)] transition-all duration-300" style={{ animationDelay: '0ms' }}>
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#25D366]/10 text-[#25D366] rounded-2xl flex items-center justify-center mb-4 sm:mb-6 text-2xl sm:text-3xl transition-transform duration-300 hover:rotate-6 hover:scale-110">
-                            <FaRocket />
+                    {/* Card 1: Lightning Fast (Shape: Asymmetrical Organic Pebble Curve | Color: Mint Pine Frost) */}
+                    <div className="gy-pop gy-tilt group relative bg-gradient-to-br from-[#0d4a36]/95 via-[#072d20]/90 to-[#021810]/95 border-2 border-emerald-400/40 rounded-tl-[3.5rem] rounded-br-[3.5rem] rounded-tr-2xl rounded-bl-2xl p-6 sm:p-7 shadow-[0_20px_45px_rgba(16,185,129,0.25)] hover:shadow-[0_25px_50px_rgba(16,185,129,0.4)] hover:border-emerald-300 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden" style={{ animationDelay: '0ms' }}>
+                        {/* Puffy Snow Cap */}
+                        <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden rounded-tl-[3.5rem]">
+                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                            </svg>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">Lightning Fast</h3>
-                        <p className="text-sm sm:text-base text-white/50">Send thousands of messages in seconds with zero delay and maximum efficiency.</p>
+                        {/* Holly Berries */}
+                        <div className="absolute top-2 right-4 z-20 flex items-center select-none pointer-events-none">
+                            <span className="text-xs">🌿</span>
+                            <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)] -ml-0.5"></span>
+                        </div>
+
+                        {/* Top Row: Icon + Mascot */}
+                        <div className="relative z-10 flex items-center justify-between mb-4 mt-2">
+                            <div className="relative inline-block">
+                                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 hover:rotate-6 hover:scale-110 shadow-lg backdrop-blur-md">
+                                    <FaRocket />
+                                </div>
+                                <span className="absolute -top-2.5 -right-2 text-base select-none animate-bounce" style={{ animationDuration: '3s' }}>
+                                    🎅
+                                </span>
+                            </div>
+                            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-white/20 shadow-md bg-black/40 group-hover:scale-110 transition-transform duration-500">
+                                <img src="/snowman.jpg" alt="Lightning Fast Snowman" className="w-full h-full object-cover" />
+                            </div>
+                        </div>
+
+                        <div className="relative z-10">
+                            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3 group-hover:text-emerald-300 transition-colors">Lightning Fast</h3>
+                            <p className="text-sm sm:text-base text-white/60 leading-relaxed">Send thousands of messages in seconds with zero delay and maximum efficiency.</p>
+                        </div>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-t from-white/20 to-transparent pointer-events-none"></div>
                     </div>
 
-                    {/* Card 2 */}
-                    <div className="gy-pop gy-tilt bg-white/[0.04] backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg border border-white/10 hover:shadow-[0_20px_40px_rgba(37,211,102,0.22)] transition-all duration-300" style={{ animationDelay: '120ms' }}>
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#25D366]/10 text-[#25D366] rounded-2xl flex items-center justify-center mb-4 sm:mb-6 text-2xl sm:text-3xl transition-transform duration-300 hover:rotate-6 hover:scale-110">
-                            <FaShieldAlt />
+                    {/* Card 2: 100% Secure (Shape: Royal Arched Dome Top | Color: Velvet Crimson Ruby) */}
+                    <div className="gy-pop gy-tilt group relative bg-gradient-to-br from-[#6b111e]/95 via-[#4a0812]/90 to-[#220207]/95 border-2 border-rose-500/40 rounded-t-[3.5rem] rounded-b-2xl p-6 sm:p-7 shadow-[0_20px_45px_rgba(244,63,94,0.25)] hover:shadow-[0_25px_50px_rgba(244,63,94,0.4)] hover:border-rose-400 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden" style={{ animationDelay: '120ms' }}>
+                        {/* Puffy Snow Cap */}
+                        <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden rounded-t-[3.5rem]">
+                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                            </svg>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">100% Secure</h3>
-                        <p className="text-sm sm:text-base text-white/50">Your data and sessions are encrypted and stored safely. Privacy is our top priority.</p>
+                        {/* Holly Berries */}
+                        <div className="absolute top-2 right-4 z-20 flex items-center select-none pointer-events-none">
+                            <span className="text-xs">🌿</span>
+                            <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)] -ml-0.5"></span>
+                        </div>
+
+                        {/* Top Row: Icon + Mascot */}
+                        <div className="relative z-10 flex items-center justify-between mb-4 mt-2">
+                            <div className="relative inline-block">
+                                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-rose-500/20 border border-rose-400/40 text-rose-300 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 hover:rotate-6 hover:scale-110 shadow-lg backdrop-blur-md">
+                                    <FaShieldAlt />
+                                </div>
+                                <span className="absolute -top-2.5 -right-2 text-base select-none animate-bounce" style={{ animationDuration: '3.2s' }}>
+                                    🎅
+                                </span>
+                            </div>
+                            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-white/20 shadow-md bg-black/40 group-hover:scale-110 transition-transform duration-500">
+                                <img src="/santashield.jpg" alt="Santa Secure Shield" className="w-full h-full object-cover" />
+                            </div>
+                        </div>
+
+                        <div className="relative z-10">
+                            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3 group-hover:text-rose-300 transition-colors">100% Secure</h3>
+                            <p className="text-sm sm:text-base text-white/60 leading-relaxed">Your data and sessions are encrypted and stored safely. Privacy is our top priority.</p>
+                        </div>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-t from-white/20 to-transparent pointer-events-none"></div>
                     </div>
 
-                    {/* Card 3 */}
-                    <div className="gy-pop gy-tilt bg-white/[0.04] backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg border border-white/10 hover:shadow-[0_20px_40px_rgba(37,211,102,0.22)] transition-all duration-300" style={{ animationDelay: '240ms' }}>
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#25D366]/10 text-[#25D366] rounded-2xl flex items-center justify-center mb-4 sm:mb-6 text-2xl sm:text-3xl transition-transform duration-300 hover:rotate-6 hover:scale-110">
-                            <FaUsers />
+                    {/* Card 3: Audience Ready (Shape: Gift Tag Diagonal Curve | Color: Midnight Starry Blue & Teal) */}
+                    <div className="gy-pop gy-tilt group relative bg-gradient-to-br from-[#0c2f3d]/95 via-[#061e27]/90 to-[#020f14]/95 border-2 border-cyan-400/40 rounded-tr-[3.5rem] rounded-bl-[3.5rem] rounded-tl-2xl rounded-br-2xl p-6 sm:p-7 shadow-[0_20px_45px_rgba(6,182,212,0.25)] hover:shadow-[0_25px_50px_rgba(6,182,212,0.4)] hover:border-cyan-300 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden" style={{ animationDelay: '240ms' }}>
+                        {/* Puffy Snow Cap */}
+                        <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden rounded-tr-[3.5rem]">
+                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                            </svg>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">Audience Ready</h3>
-                        <p className="text-sm sm:text-base text-white/50">Easily import your Excel or CSV files to manage your audience effortlessly.</p>
+                        {/* Holly Berries */}
+                        <div className="absolute top-2 right-4 z-20 flex items-center select-none pointer-events-none">
+                            <span className="text-xs">🌿</span>
+                            <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)] -ml-0.5"></span>
+                        </div>
+
+                        {/* Top Row: Icon + Mascot */}
+                        <div className="relative z-10 flex items-center justify-between mb-4 mt-2">
+                            <div className="relative inline-block">
+                                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 hover:rotate-6 hover:scale-110 shadow-lg backdrop-blur-md">
+                                    <FaUsers />
+                                </div>
+                                <span className="absolute -top-2.5 -right-2 text-base select-none animate-bounce" style={{ animationDuration: '2.8s' }}>
+                                    🎅
+                                </span>
+                            </div>
+                            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-white/20 shadow-md bg-black/40 group-hover:scale-110 transition-transform duration-500">
+                                <img src="/reindeer.jpg" alt="Reindeer Audience Ready" className="w-full h-full object-cover" />
+                            </div>
+                        </div>
+
+                        <div className="relative z-10">
+                            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3 group-hover:text-cyan-300 transition-colors">Audience Ready</h3>
+                            <p className="text-sm sm:text-base text-white/60 leading-relaxed">Easily import your Excel or CSV files to manage your audience effortlessly.</p>
+                        </div>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-t from-white/20 to-transparent pointer-events-none"></div>
                     </div>
 
-                    {/* Card 4 */}
-                    <div className="gy-pop gy-tilt bg-white/[0.04] backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg border border-white/10 hover:shadow-[0_20px_40px_rgba(37,211,102,0.22)] transition-all duration-300" style={{ animationDelay: '360ms' }}>
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#25D366]/10 text-[#25D366] rounded-2xl flex items-center justify-center mb-4 sm:mb-6 text-2xl sm:text-3xl transition-transform duration-300 hover:rotate-6 hover:scale-110">
-                            <FaChartLine />
+                    {/* Card 4: Scale Business (Shape: Starlight Rounded Gem | Color: Golden Starlight & Amber Flame) */}
+                    <div className="gy-pop gy-tilt group relative bg-gradient-to-br from-[#401208]/95 via-[#290903]/90 to-[#120301]/95 border-2 border-amber-400/50 rounded-[2.8rem] p-6 sm:p-7 shadow-[0_20px_45px_rgba(245,158,11,0.25)] hover:shadow-[0_25px_50px_rgba(245,158,11,0.4)] hover:border-amber-300 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden" style={{ animationDelay: '360ms' }}>
+                        {/* Puffy Snow Cap */}
+                        <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden rounded-[2.8rem]">
+                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                            </svg>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3">Scale Business</h3>
-                        <p className="text-sm sm:text-base text-white/50">Boost your marketing campaigns and reach your sales goals faster than ever.</p>
+                        {/* Holly Berries */}
+                        <div className="absolute top-2 right-4 z-20 flex items-center select-none pointer-events-none">
+                            <span className="text-xs">🌿</span>
+                            <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)] -ml-0.5"></span>
+                        </div>
+
+                        {/* Top Row: Icon + Mascot */}
+                        <div className="relative z-10 flex items-center justify-between mb-4 mt-2">
+                            <div className="relative inline-block">
+                                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-amber-500/20 border border-amber-400/40 text-amber-300 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 hover:rotate-6 hover:scale-110 shadow-lg backdrop-blur-md">
+                                    <FaChartLine />
+                                </div>
+                                <span className="absolute -top-2.5 -right-2 text-base select-none animate-bounce" style={{ animationDuration: '3.4s' }}>
+                                    ⭐
+                                </span>
+                            </div>
+                            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-white/20 shadow-md bg-black/40 group-hover:scale-110 transition-transform duration-500">
+                                <img src="/christmastree.jpg" alt="Christmas Tree Scale Business" className="w-full h-full object-cover" />
+                            </div>
+                        </div>
+
+                        <div className="relative z-10">
+                            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3 group-hover:text-amber-300 transition-colors">Scale Business</h3>
+                            <p className="text-sm sm:text-base text-white/60 leading-relaxed">Boost your marketing campaigns and reach your sales goals faster than ever.</p>
+                        </div>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-t from-white/20 to-transparent pointer-events-none"></div>
                     </div>
                 </div>
 
@@ -391,7 +549,7 @@ export default function About() {
                 <div className="gy-pop relative bg-white/[0.03] backdrop-blur-3xl rounded-[1.5rem] sm:rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col md:flex-row items-center justify-between p-6 sm:p-12 md:p-24 border border-white/10" style={{ animationDelay: '150ms' }}>
                     
                     {/* Decorative Background Elements */}
-                    <div className="absolute top-0 right-0 w-64 h-64 sm:w-[500px] sm:h-[500px] bg-gradient-to-bl from-[#25D366]/12 to-transparent rounded-full -translate-y-1/2 translate-x-1/3" style={{ animation: 'gyFloat 10s ease-in-out infinite' }}></div>
+                    <div className="absolute top-0 right-0 w-64 h-64 sm:w-[500px] sm:h-[500px] bg-gradient-to-bl from-[#25D366]/12 via-rose-500/10 to-transparent rounded-full -translate-y-1/2 translate-x-1/3" style={{ animation: 'gyFloat 10s ease-in-out infinite' }}></div>
                     <div className="absolute bottom-0 left-0 w-40 h-40 sm:w-[300px] sm:h-[300px] bg-gradient-to-tr from-[#25D366]/10 to-transparent rounded-full translate-y-1/3 -translate-x-1/4" style={{ animation: 'gyFloatSlow 12s ease-in-out infinite' }}></div>
 
                     <div className="w-full md:w-1/2 mb-12 md:mb-0 relative z-10 text-center md:text-left">
@@ -425,12 +583,29 @@ export default function About() {
                                     <span className="text-xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#128C7E] to-[#25D366] tracking-tighter">GOYE</span>
                                 </div>
                             </div>
+
+                            {/* Floating Holiday Presents Mascot Emblem */}
+                            <div className="absolute -bottom-4 -right-2 sm:-bottom-6 sm:-right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-emerald-400/40 shadow-xl bg-black/60 group hover:scale-110 transition-transform duration-300 z-20">
+                                <img src="/gifts.jpg" alt="Holiday Gifts" className="w-full h-full object-cover" />
+                                <span className="absolute -top-1.5 -right-1 text-xs select-none">🎁</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {/* --- Brand-New Premium Comparison Section --- */}
-                <div className="gy-pop mt-12 sm:mt-20 relative bg-white/[0.02] backdrop-blur-3xl rounded-2xl sm:rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.5)] border border-white/10 p-3.5 sm:p-12 md:p-16 flex flex-col items-center justify-center overflow-hidden" style={{ animationDelay: '200ms' }}>
+                <div className="gy-pop mt-12 sm:mt-20 relative bg-white/[0.02] backdrop-blur-3xl rounded-2xl sm:rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.5)] border border-emerald-500/20 p-3.5 sm:p-12 md:p-16 flex flex-col items-center justify-center overflow-hidden" style={{ animationDelay: '200ms' }}>
+                    {/* Top Snow Cap */}
+                    <div className="absolute -top-0.5 left-0 right-0 h-5 pointer-events-none z-20 overflow-hidden">
+                        <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-90">
+                            <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                        </svg>
+                    </div>
+                    {/* Holly Berries */}
+                    <div className="absolute top-2 right-4 z-20 flex items-center select-none pointer-events-none">
+                        <span className="text-xs">🌿</span>
+                        <span className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)] -ml-0.5"></span>
+                    </div>
                     
                     {/* Badge */}
                     <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-[#25D366]/10 text-[#25D366] font-bold text-[11px] sm:text-sm tracking-widest uppercase rounded-full mb-4 sm:mb-6 border border-[#25D366]/20">
@@ -588,8 +763,10 @@ export default function About() {
                 <div id="choose-plan" className="gy-pop mt-20 flex flex-col items-center justify-center relative px-2 animate-fade-in" style={{ animationDelay: '250ms' }}>
                     
                     {/* Badge */}
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#25D366]/10 text-[#25D366] font-bold text-xs sm:text-sm tracking-widest uppercase rounded-full mb-4 border border-[#25D366]/20">
-                        <span className="animate-pulse">💎</span> PREMIUM PRICING &amp; PLANS
+                    <div className="flex justify-center mb-4 sm:mb-5 w-full">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#25D366]/10 text-[#25D366] font-bold text-xs sm:text-sm tracking-widest uppercase rounded-full border border-[#25D366]/20">
+                            <span className="animate-pulse">💎</span> PREMIUM PRICING &amp; PLANS
+                        </div>
                     </div>
 
                     {/* Headings */}
@@ -1007,13 +1184,25 @@ export default function About() {
                             const isPaidPlanActive = !plan.isDemo && isSubscribed && (activeSubPlan === plan.key.toLowerCase() || activeSubPlan === plan.title.toLowerCase());
                             const isPlanActive = isDemoActive || isPaidPlanActive;
 
-                            let borderAndShadow = 'border border-[#143e24] shadow-[8px_8px_0px_0px_#0d2e1a,0_15px_35px_rgba(0,0,0,0.8)] hover:border-[#25D366] hover:shadow-[10px_10px_0px_0px_#25D366,0_20px_40px_rgba(0,0,0,0.9)] hover:-translate-x-0.5 hover:-translate-y-0.5';
+                            // Frosted Winter Glassmorphism with Delicate Aurora Tint
+                            let cardShape = 'rounded-tl-[3.2rem] rounded-br-[3.2rem] rounded-tr-2xl rounded-bl-2xl';
+                            let cardBgTheme = 'backdrop-blur-2xl bg-gradient-to-b from-emerald-500/[0.10] via-[#051c14]/80 to-[#020d09]/95 border-2 border-emerald-400/40 shadow-[0_20px_50px_rgba(16,185,129,0.18)] hover:border-emerald-300 hover:shadow-[0_25px_60px_rgba(16,185,129,0.32)]';
+                            let ribbonIcon = '⛄';
+
                             if (isPlanActive) {
-                                borderAndShadow = 'border-2 border-[#25D366] shadow-[8px_8px_0px_0px_#15803d,0_15px_35px_rgba(0,0,0,0.8)]';
-                            } else if (plan.isGolden) {
-                                borderAndShadow = 'border-2 border-[#eab308] shadow-[8px_8px_0px_0px_#ca8a04,0_15px_35px_rgba(0,0,0,0.8)] hover:shadow-[10px_10px_0px_0px_#eab308,0_20px_40px_rgba(0,0,0,0.9)] hover:-translate-x-0.5 hover:-translate-y-0.5';
-                            } else if (plan.isPopular) {
-                                borderAndShadow = 'border-2 border-[#25D366] shadow-[8px_8px_0px_0px_#15803d,0_15px_35px_rgba(0,0,0,0.8)] hover:shadow-[10px_10px_0px_0px_#25D366,0_20px_40px_rgba(0,0,0,0.9)] hover:-translate-x-0.5 hover:-translate-y-0.5';
+                                cardShape = 'rounded-t-[3.5rem] rounded-b-2xl';
+                                cardBgTheme = 'backdrop-blur-2xl bg-gradient-to-b from-emerald-400/[0.16] via-[#062419]/85 to-[#020f0a]/95 border-2 border-[#25D366] shadow-[0_25px_60px_rgba(37,211,102,0.35)]';
+                                ribbonIcon = '🎅';
+                            } else if (plan.isGolden || plan.key === 'oneYear' || plan.key === 'eighteenMonths') {
+                                // VIP Vault Shape & Frosted Champagne Gold Glass
+                                cardShape = 'rounded-[2.8rem]';
+                                cardBgTheme = 'backdrop-blur-2xl bg-gradient-to-b from-amber-400/[0.12] via-[#241704]/80 to-[#0e0901]/95 border-2 border-amber-300/45 shadow-[0_20px_50px_rgba(245,158,11,0.2)] hover:border-amber-200 hover:shadow-[0_25px_60px_rgba(245,158,11,0.35)]';
+                                ribbonIcon = '👑';
+                            } else if (plan.isPopular || plan.key === 'oneMonth' || plan.key === 'threeMonths' || plan.key === 'fifteenDays') {
+                                // Arched Gift Box Shape & Frosted Velvet Rose Quartz Glass
+                                cardShape = 'rounded-t-[3.5rem] rounded-b-2xl';
+                                cardBgTheme = 'backdrop-blur-2xl bg-gradient-to-b from-rose-500/[0.12] via-[#27070e]/80 to-[#100205]/95 border-2 border-rose-400/45 shadow-[0_20px_50px_rgba(244,63,94,0.18)] hover:border-rose-300 hover:shadow-[0_25px_60px_rgba(244,63,94,0.32)]';
+                                ribbonIcon = '🎁';
                             }
 
                             const titleColor = plan.isGolden 
@@ -1022,8 +1211,8 @@ export default function About() {
                                     ? 'text-[#25D366]' 
                                     : 'text-white group-hover:text-[#25D366] transition-colors duration-300';
 
-                            const priceColor = plan.isGolden ? 'text-[#eab308]' : 'text-[#25D366]';
-                            const checkColor = plan.isGolden ? 'text-[#eab308]' : 'text-[#25D366]';
+                            const priceColor = plan.isGolden ? 'text-[#eab308]' : (plan.isPopular ? 'text-rose-400' : 'text-[#25D366]');
+                            const checkColor = plan.isGolden ? 'text-[#eab308]' : 'text-emerald-400';
 
                             return (
                                 <div
@@ -1036,52 +1225,75 @@ export default function About() {
                                     }}
                                     onMouseEnter={() => setHoveredPlan(plan.key)}
                                     onMouseLeave={() => setHoveredPlan(null)}
-                                    className={`rounded-[24px] p-8 sm:p-9 flex flex-col justify-between relative cursor-pointer group transition-all duration-300 ease-out bg-[#030e06] ${borderAndShadow}`}
+                                    className={`p-7 sm:p-8 flex flex-col justify-between relative cursor-pointer group transition-all duration-500 hover:-translate-y-2.5 ${cardShape} ${cardBgTheme}`}
                                 >
+                                    {/* Clipped Snow & Frost Accents */}
+                                    <div className={`absolute inset-0 pointer-events-none overflow-hidden ${cardShape}`}>
+                                        <div className="absolute -top-0.5 left-0 right-0 h-5 z-20">
+                                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                                            </svg>
+                                        </div>
+                                        <div className="absolute bottom-0 left-0 right-0 h-2.5 bg-gradient-to-t from-white/20 to-transparent"></div>
+                                    </div>
+
+                                    {/* Cute Corner Holly Berries & Gift Ribbon */}
+                                    <div className="absolute top-2.5 right-3.5 z-20 flex items-center select-none pointer-events-none">
+                                        <span className="text-xs">🌿</span>
+                                        <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.9)] -ml-0.5"></span>
+                                        <span className="text-xs ml-1">{ribbonIcon}</span>
+                                    </div>
+
                                     {/* Top Centered Pill Badges */}
                                     {isPlanActive ? (
-                                        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-semibold bg-[#0d2a17] text-[#25D366] border border-[#25D366]/60 shadow-[0_0_15px_rgba(37,211,102,0.35)] whitespace-nowrap z-10">
-                                            <FaCheckCircle className="text-xs text-[#25D366]" /> Active Plan
+                                        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-black bg-gradient-to-r from-emerald-600 to-green-600 text-white border border-emerald-300 shadow-[0_0_15px_rgba(37,211,102,0.4)] whitespace-nowrap z-30">
+                                            <span>🎅</span> Active Plan
                                         </div>
                                     ) : plan.isPopular ? (
-                                        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold bg-[#0d2a17] text-[#25D366] border border-[#25D366]/60 shadow-[0_0_15px_rgba(37,211,102,0.35)] whitespace-nowrap z-10">
-                                            <FaCrown className="text-xs text-[#25D366]" /> Most Popular
+                                        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-black bg-gradient-to-r from-red-600 to-rose-600 text-white border border-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.4)] whitespace-nowrap z-30">
+                                            <span>⭐</span> Most Popular Gift
                                         </div>
                                     ) : plan.isGolden ? (
-                                        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold bg-[#261d07] text-[#f59e0b] border border-[#f59e0b]/60 shadow-[0_0_15px_rgba(245,158,11,0.35)] whitespace-nowrap z-10">
-                                            <FaCrown className="text-xs text-[#f59e0b]" /> Best Value Pack
+                                        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-black bg-gradient-to-r from-amber-500 to-yellow-500 text-black border border-yellow-200 shadow-[0_0_15px_rgba(245,158,11,0.4)] whitespace-nowrap z-30">
+                                            <span>👑</span> Best Value Gift
                                         </div>
                                     ) : null}
 
                                     {/* Card Header & Price */}
-                                    <div className="flex flex-col items-center text-center">
+                                    <div className="flex flex-col items-center text-center mt-3">
+                                        <div className="inline-flex items-center gap-1.5 text-[11px] text-white/50 mb-1">
+                                            <span>🎀</span>
+                                            <span className="uppercase tracking-widest font-extrabold">Gift Package</span>
+                                        </div>
                                         <h3 className={`text-xl font-serif font-black uppercase tracking-widest mb-1.5 ${titleColor}`}>
                                             {plan.title}
                                         </h3>
-                                        <p className="text-xs text-white/60 mb-5 min-h-[28px] flex items-center justify-center font-normal max-w-xs">
+                                        <p className="text-xs text-white/60 mb-3 min-h-[28px] flex items-center justify-center font-normal max-w-xs">
                                             {plan.subtitle}
                                         </p>
 
-                                        {/* Price */}
-                                        <div className="flex flex-col items-center mb-6">
+                                        {/* Cute Gift Box Pricing Card Badge */}
+                                        <div className="w-full relative my-2 px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md shadow-inner flex flex-col items-center group-hover:border-white/25 transition-all">
                                             <span className={`text-4xl sm:text-5xl font-serif font-black tracking-tight drop-shadow-[0_0_18px_rgba(37,211,102,0.45)] ${priceColor}`}>
                                                 {plan.price}
                                             </span>
-                                            <span className="text-xs font-normal text-white/50 mt-1.5">
-                                                {plan.duration}
+                                            <span className="text-xs font-medium text-white/60 mt-1 flex items-center gap-1">
+                                                <span>❄️</span> {plan.duration}
                                             </span>
                                         </div>
 
                                         {/* Feature Bullet Points */}
-                                        <ul className="w-full flex flex-col gap-2.5 text-left mb-8">
+                                        <ul className="w-full flex flex-col gap-2.5 text-left my-6">
                                             {plan.features.map((feat, idx) => (
-                                                <li key={idx} className="flex items-start gap-2.5 text-xs text-white/90 leading-snug font-normal">
-                                                    <span className={`font-bold text-xs shrink-0 mt-0.5 ${checkColor}`}>✓</span>
-                                                    <span>{feat}</span>
+                                                <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-white/90 leading-relaxed font-medium">
+                                                    <span className={`${checkColor} font-bold text-xs sm:text-sm shrink-0 mt-0.5 drop-shadow-md`}>✓</span>
+                                                    <span className="tracking-wide">{feat}</span>
                                                 </li>
                                             ))}
                                         </ul>
                                     </div>
+
+
 
                                     {/* Bottom Button */}
                                     {isPlanActive ? (
@@ -1655,19 +1867,19 @@ export default function About() {
             </div>
 
             {/* ================= FOOTER ================= */}
-            <footer className="relative bg-[#212122] mt-20 border-t border-white/5">
+            <footer className="relative z-20 w-full bg-[#0B1110]/95 mt-12 sm:mt-16 border-t border-white/10 backdrop-blur-xl">
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#25D366]/50 to-transparent"></div>
 
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 sm:gap-8 mb-10 sm:mb-14">
+                <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-8 sm:py-10">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-8 mb-8">
 
                         {/* Brand */}
                         <div className="sm:col-span-2 md:col-span-2">
-                            <div className="flex items-center gap-2.5 mb-4">
-                                <img src="/Goye.png" alt="Goye Logo" className="w-9 h-9 object-contain drop-shadow-md" />
-                                <p className="gy-display text-white font-bold text-lg tracking-tight">Goye <span className="text-[#25D366]">Broadcast</span></p>
+                            <div className="flex items-center gap-2.5 mb-3">
+                                <img src="/Goye.png" alt="Goye Logo" className="w-8 h-8 object-contain drop-shadow-md" />
+                                <p className="gy-display text-white font-bold text-base sm:text-lg tracking-tight">Goye <span className="text-[#25D366]">Broadcast</span></p>
                             </div>
-                            <p className="text-sm text-white/50 leading-relaxed max-w-sm mb-5">
+                            <p className="text-sm text-white/50 leading-relaxed max-w-sm mb-4">
                                 Connect your WhatsApp and reach your entire audience with personalized bulk messages &mdash; no coding, no hassle.
                             </p>
                             <div className="flex items-center gap-2 text-xs font-semibold text-white/40">
@@ -1678,8 +1890,8 @@ export default function About() {
 
                         {/* Navigate */}
                         <div>
-                            <p className="text-white text-sm font-bold tracking-wide uppercase mb-4">Navigate</p>
-                            <ul className="space-y-3">
+                            <p className="text-white text-sm font-bold tracking-wide uppercase mb-3">Navigate</p>
+                            <ul className="space-y-2">
                                 <li><a href="/" className="text-sm text-white/50 hover:text-[#25D366] transition-colors">Home</a></li>
                                 <li><a href="/about" className="text-sm text-white/50 hover:text-[#25D366] transition-colors">About</a></li>
                                 <li><a href="/contact" className="text-sm text-white/50 hover:text-[#25D366] transition-colors">Contact</a></li>
@@ -1688,8 +1900,8 @@ export default function About() {
 
                         {/* Capabilities */}
                         <div>
-                            <p className="text-white text-sm font-bold tracking-wide uppercase mb-4">Capabilities</p>
-                            <ul className="space-y-3">
+                            <p className="text-white text-sm font-bold tracking-wide uppercase mb-3">Capabilities</p>
+                            <ul className="space-y-2">
                                 <li className="text-sm text-white/50 flex items-center gap-2"><FaBolt className="text-[#25D366] text-xs shrink-0" /> Bulk Sending</li>
                                 <li className="text-sm text-white/50 flex items-center gap-2"><FaFileCsv className="text-[#25D366] text-xs shrink-0" /> Easy Import</li>
                                 <li className="text-sm text-white/50 flex items-center gap-2"><FaShieldAlt className="text-[#25D366] text-xs shrink-0" /> Secure Sessions</li>
@@ -1697,7 +1909,7 @@ export default function About() {
                         </div>
                     </div>
 
-                    <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 text-center md:text-left">
                         <p className="text-xs text-white/35 text-center sm:text-left">&copy; {new Date().getFullYear()} Goye Broadcast. All rights reserved.</p>
                         <p className="text-xs text-white/25 text-center sm:text-right">WhatsApp is a trademark of Meta Platforms, Inc. Goye Broadcast is an independent tool and is not affiliated with WhatsApp.</p>
                     </div>

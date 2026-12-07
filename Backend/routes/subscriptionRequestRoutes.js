@@ -34,7 +34,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-// 2. Get all requests (newest first - optimized lightweight list)
+// 2. Get requests (supports optional ?email= filter for lightweight client checks)
 router.get('/', async (req, res) => {
     try {
         const mongoose = require('mongoose');
@@ -47,9 +47,14 @@ router.get('/', async (req, res) => {
             }
         }
 
+        const rawEmail = String(req.query.email || '').trim().toLowerCase();
+        const emailFilter = rawEmail
+            ? { email: new RegExp(`^${rawEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+            : {};
+
         let requests = [];
         try {
-            requests = await SubscriptionRequest.find({}, { screenshot: 0 }).sort({ createdAt: -1 }).lean();
+            requests = await SubscriptionRequest.find(emailFilter, { screenshot: 0 }).sort({ createdAt: -1 }).lean();
         } catch (e) {
             console.error('Mongoose find error, trying native db:', e.message);
         }
@@ -59,7 +64,7 @@ router.get('/', async (req, res) => {
             try {
                 if (mongoose.connection.db) {
                     requests = await mongoose.connection.db.collection('subscriptionrequests')
-                        .find({}, { projection: { screenshot: 0 } })
+                        .find(emailFilter, { projection: { screenshot: 0 } })
                         .sort({ createdAt: -1 })
                         .toArray();
                 }
@@ -70,9 +75,10 @@ router.get('/', async (req, res) => {
 
         let screenshotIdSet = new Set();
         try {
-            if (mongoose.connection.db) {
+            if (mongoose.connection.db && requests && requests.length > 0) {
+                const requestIds = requests.map(r => r._id).filter(Boolean);
                 const withShots = await mongoose.connection.db.collection('subscriptionrequests')
-                    .find({ screenshot: { $exists: true, $ne: '' } }, { projection: { _id: 1 } })
+                    .find({ _id: { $in: requestIds }, screenshot: { $exists: true, $ne: '' } }, { projection: { _id: 1 } })
                     .toArray();
                 screenshotIdSet = new Set(withShots.map(d => String(d._id)));
             }

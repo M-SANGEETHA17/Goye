@@ -8,6 +8,7 @@ import {
 import { FaCrown } from "react-icons/fa";
 import { useNotifications } from "../context/NotificationContext";
 import API_BASE_URL from "../config";
+import ChristmasCornerSanta from "./ChristmasCornerSanta";
 
 
 function useGoyeFonts() {
@@ -643,15 +644,45 @@ export default function Profile() {
         @keyframes goye-float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-14px); } }
         @keyframes goye-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
         .goye-rise { animation: goye-rise .6s cubic-bezier(.16,1,.3,1) both; }
+        @keyframes gySnowDrift { 
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+          20% { opacity: 0.8; }
+          80% { opacity: 0.8; }
+          100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
       `}</style>
 
-      {/* Ambient mesh background */}
+      {/* Ambient mesh background with Winter Crimson Glow */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full bg-[#1CE0A0] opacity-[0.14] blur-[140px]" style={{ animation: "goye-float 10s ease-in-out infinite" }} />
         <div className="absolute -bottom-52 -right-32 w-[620px] h-[620px] rounded-full bg-[#0E4B3E] opacity-30 blur-[150px]" style={{ animation: "goye-float 12s ease-in-out infinite 1s" }} />
+        <div className="absolute top-1/4 right-1/4 w-[420px] h-[420px] rounded-full bg-rose-600 opacity-[0.10] blur-[150px]" style={{ animation: "goye-float 14s ease-in-out infinite 2s" }} />
         <div className="absolute top-1/3 right-1/4 w-[380px] h-[380px] rounded-full bg-[#F0B858] opacity-[0.06] blur-[130px]" />
         <div className="absolute inset-0 opacity-[0.035]" style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "56px 56px" }} />
       </div>
+
+      {/* Falling Snowflakes */}
+      {[
+        { left: '6%', dur: '9s', delay: '0s', size: 'text-sm' },
+        { left: '18%', dur: '12s', delay: '2s', size: 'text-xs' },
+        { left: '32%', dur: '8s', delay: '4s', size: 'text-base' },
+        { left: '50%', dur: '10s', delay: '1s', size: 'text-xs' },
+        { left: '68%', dur: '11s', delay: '3s', size: 'text-sm' },
+        { left: '84%', dur: '9s', delay: '5s', size: 'text-base' },
+        { left: '94%', dur: '13s', delay: '2s', size: 'text-xs' },
+      ].map((s, i) => (
+        <div
+          key={i}
+          className={`fixed top-[-20px] pointer-events-none select-none text-white/40 ${s.size} z-10`}
+          style={{
+            left: s.left,
+            animation: `gySnowDrift ${s.dur} linear infinite`,
+            animationDelay: s.delay
+          }}
+        >
+          ❄
+        </div>
+      ))}
 
       <div className="max-w-6xl mx-auto relative z-10">
 
@@ -681,11 +712,27 @@ export default function Profile() {
 
         {/* Hero identity strip */}
         <div className="relative rounded-2xl sm:rounded-[28px] p-[1px] bg-gradient-to-br from-white/[0.14] via-white/[0.04] to-transparent mb-6 goye-rise" style={{ animationDelay: "80ms" }}>
-          <div className="rounded-2xl sm:rounded-[27px] bg-gradient-to-br from-white/[0.05] to-white/[0.015] backdrop-blur-2xl px-4 py-6 sm:px-10 sm:py-10">
+          {/* Top Puffy Snow Cap */}
+          <div className="absolute -top-0.5 left-0 right-0 h-4 pointer-events-none z-20 overflow-hidden rounded-t-[28px]">
+            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+              <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+            </svg>
+          </div>
+          {/* Corner Holly Berries */}
+          <div className="absolute top-3 right-6 z-20 flex items-center select-none pointer-events-none">
+            <span className="text-xs">🌿</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.9)] -ml-0.5" />
+            <span className="text-xs ml-1">🎄</span>
+          </div>
+          <div className="rounded-2xl sm:rounded-[27px] bg-gradient-to-br from-[#0c2f23]/95 via-[#071d16]/90 to-[#020d09]/95 border-2 border-emerald-400/40 shadow-[0_20px_50px_rgba(16,185,129,0.25)] backdrop-blur-2xl px-4 py-6 sm:px-10 sm:py-10">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-7">
 
               {/* Avatar with glowing VIP border for Subscribed or normal border for Free */}
               <div className="relative shrink-0">
+                {/* Bouncing Santa Hat on Avatar */}
+                <span className="absolute -top-4 -right-2.5 text-3xl select-none animate-bounce z-20" style={{ animationDuration: '2.5s' }} role="img" aria-label="Santa hat">
+                  🎅
+                </span>
                 <div
                   className={`w-28 h-28 rounded-[26px] transition-all duration-500 ${
                     isSubscribed && !isPlanExpired
@@ -736,6 +783,21 @@ export default function Profile() {
                         <p className="text-[#1CE0A0] font-medium mt-1 text-sm font-['JetBrains_Mono']">
                           {isSubscribed && !isPlanExpired ? "@goye_vip" : (isFreeUserAccount ? "@goye_trial" : "@goye_user")}
                         </p>
+                        {/* Real Christmas Images Badges (Zero 'festive' words) */}
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2.5 select-none">
+                          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-300 shadow-sm">
+                            <img src="/santashield.jpg" alt="Santa" className="w-4 h-4 rounded-full object-cover border border-emerald-300" />
+                            <span>Protected Member</span>
+                          </div>
+                          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-300 shadow-sm">
+                            <img src="/christmastree.jpg" alt="Tree" className="w-4 h-4 rounded-full object-cover border border-amber-300" />
+                            <span>Special Pass</span>
+                          </div>
+                          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35 text-xs font-bold text-rose-300 shadow-sm">
+                            <img src="/gifts.jpg" alt="Gifts" className="w-4 h-4 rounded-full object-cover border border-rose-300" />
+                            <span>Exclusive Perks</span>
+                          </div>
+                        </div>
                       </div>
                       <button
                         onClick={() => setIsEditing(true)}
@@ -789,7 +851,13 @@ export default function Profile() {
 
           {/* Energy Core — signature element */}
           <div className="goye-rise rounded-[28px] p-[1px] bg-gradient-to-br from-white/[0.14] via-white/[0.04] to-transparent" style={{ animationDelay: "120ms" }}>
-            <div className="h-full rounded-[27px] bg-gradient-to-br from-white/[0.05] to-white/[0.015] backdrop-blur-2xl p-4 sm:p-6 flex flex-col justify-between text-left relative overflow-hidden">
+            {/* Top Snow Cap */}
+            <div className="absolute -top-0.5 left-0 right-0 h-3.5 pointer-events-none z-20 overflow-hidden rounded-t-[28px]">
+              <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+              </svg>
+            </div>
+            <div className="h-full rounded-[27px] bg-gradient-to-br from-[#0d3629]/95 via-[#07241b]/90 to-[#02120d]/95 border-2 border-emerald-400/40 shadow-[0_20px_45px_rgba(16,185,129,0.2)] backdrop-blur-2xl p-4 sm:p-6 flex flex-col justify-between text-left relative overflow-hidden">
               {isSubscribed && !isPlanExpired ? (
                 <>
                   <div>
@@ -968,8 +1036,20 @@ export default function Profile() {
           </div>
 
           {/* Lifetime sent */}
-          <div className="goye-rise rounded-[28px] p-[1px] bg-gradient-to-br from-white/[0.14] via-white/[0.04] to-transparent" style={{ animationDelay: "160ms" }}>
-            <div className="h-full rounded-[27px] bg-gradient-to-br from-white/[0.05] to-white/[0.015] backdrop-blur-2xl p-7 flex flex-col justify-between">
+          <div className="goye-rise rounded-[28px] p-[1px] bg-gradient-to-br from-white/[0.14] via-white/[0.04] to-transparent relative" style={{ animationDelay: "160ms" }}>
+            {/* Top Snow Cap */}
+            <div className="absolute -top-0.5 left-0 right-0 h-3.5 pointer-events-none z-20 overflow-hidden rounded-t-[28px]">
+              <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+              </svg>
+            </div>
+            {/* Corner Holly Berries */}
+            <div className="absolute top-2.5 right-5 z-20 flex items-center select-none pointer-events-none">
+              <span className="text-xs">🌿</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.9)] -ml-0.5" />
+              <span className="text-xs ml-1">🦌</span>
+            </div>
+            <div className="h-full rounded-[27px] bg-gradient-to-br from-[#4d0c15]/95 via-[#31060e]/90 to-[#140105]/95 border-2 border-rose-500/40 shadow-[0_20px_45px_rgba(244,63,94,0.25)] backdrop-blur-2xl p-7 flex flex-col justify-between">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-[#3E8BFF]/10 border border-[#3E8BFF]/20 text-[#6EA8FF] flex items-center justify-center mb-6">
                   <FiActivity size={20} />
@@ -988,7 +1068,19 @@ export default function Profile() {
 
           {/* Plan / recharge card */}
           {isSubscribed && !isPlanExpired ? (
-            <div className="goye-rise rounded-[28px] bg-gradient-to-br from-[#0B3B2E] via-[#0E4B3E] to-[#1CE0A0] p-7 relative overflow-hidden flex flex-col justify-between hover:-translate-y-1.5 transition-transform duration-300 shadow-[0_15px_40px_rgba(28,224,160,0.2)] border border-[#1CE0A0]/30" style={{ animationDelay: "200ms" }}>
+            <div className="goye-rise rounded-[28px] bg-gradient-to-br from-[#0B3B2E] via-[#0E4B3E] to-[#1CE0A0] p-7 relative overflow-hidden flex flex-col justify-between hover:-translate-y-1.5 transition-transform duration-300 shadow-[0_15px_40px_rgba(28,224,160,0.2)] border-2 border-[#1CE0A0]/50" style={{ animationDelay: "200ms" }}>
+              {/* Top Snow Cap */}
+              <div className="absolute -top-0.5 left-0 right-0 h-3.5 pointer-events-none z-20 overflow-hidden rounded-t-[28px]">
+                <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-95">
+                  <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                </svg>
+              </div>
+              {/* Corner Gift Charm */}
+              <div className="absolute top-2.5 right-5 z-20 flex items-center select-none pointer-events-none">
+                <span className="text-xs">🌿</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.9)] -ml-0.5" />
+                <span className="text-xs ml-1">🎁</span>
+              </div>
               <div className="absolute -right-8 -top-8 w-40 h-40 bg-white/[0.18] rounded-full blur-3xl" />
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white mb-6 relative shadow-inner">
                 <FaCrown size={22} className="text-[#052018]" />
@@ -1344,6 +1436,9 @@ function DetailItem({ icon: Icon, title, value, isEditing, onChange }) {
           />
         )}
       </div>
+
+      {/* Christmas 3D Dancing Santa in Bottom Corner */}
+      <ChristmasCornerSanta />
     </div>
   );
 }

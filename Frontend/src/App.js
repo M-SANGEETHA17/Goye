@@ -189,8 +189,15 @@ function CreditLimitGuard({ children }) {
       })
       .catch(() => {});
 
-      // 2. Check pending requests status
-      fetch(`${apiBase}/api/subscription-requests`)
+      // 2. Check pending requests status (filtered by user email; skip if already subscribed with no renewal request)
+      const isAlreadySub = localStorage.getItem("isSubscribed") === "true";
+      const hasRenewFlag = localStorage.getItem(`renewRequested_${storedEmail}`) === "true";
+      if (isAlreadySub && !hasRenewFlag) {
+        setHasPendingRequest(false);
+        return;
+      }
+
+      fetch(`${apiBase}/api/subscription-requests?email=${encodeURIComponent(storedEmail)}`)
         .then(r => r.json())
         .then(data => {
           if (data && Array.isArray(data.requests)) {
@@ -212,11 +219,17 @@ function CreditLimitGuard({ children }) {
     // Run immediately
     syncLiveStatus();
 
-    // Auto-poll every 3 seconds so approval unlocks the screen live without refreshing!
-    const pollInterval = setInterval(syncLiveStatus, 3000);
+    // Auto-poll every 30 seconds only when tab is visible to prevent Render bandwidth exhaustion
+    const pollInterval = setInterval(() => {
+      if (!document.hidden) syncLiveStatus();
+    }, 30000);
 
-    // Also sync on window focus when user switches back from Admin tab
+    // Sync immediately when user returns to tab or window gains focus
+    const handleVisibilityChange = () => {
+      if (!document.hidden) syncLiveStatus();
+    };
     window.addEventListener("focus", syncLiveStatus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const handler = () => {
       setHasPendingRequest(true);
@@ -236,6 +249,7 @@ function CreditLimitGuard({ children }) {
     return () => {
       clearInterval(pollInterval);
       window.removeEventListener("focus", syncLiveStatus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("loginStatusChanged", loginChangedHandler);
       window.removeEventListener("renewPlanRequested", handler);
       window.removeEventListener("gy:subscription-request-created", handler);
@@ -2311,6 +2325,179 @@ function CreditLimitGuard({ children }) {
   );
 }
 
+const CHRISTMAS_STICKER_IMAGES = {
+  'snowman': '/sticker-snowman.webp',
+  'gift-boxes': '/sticker-gifts.webp',
+  'star': '/sticker-bauble.webp',
+  'santa-hat': '/sticker-hat.webp',
+  'christmas-tree': '/sticker-tree.webp',
+  'ornaments': '/sticker-bauble.webp',
+  'bell': '/sticker-bell.webp',
+  'wreath': '/sticker-wreath.webp',
+  'candy-cane': '/sticker-candy.webp',
+  'garland': '/sticker-holly.webp',
+  'snowflakes': '/sticker-holly.webp',
+  'stocking': '/sticker-stocking.webp',
+};
+
+function ChristmasPageStickers() {
+  const { pathname } = useLocation();
+  const path = pathname.toLowerCase();
+
+  if (
+    path.startsWith('/goye-admin') ||
+    path.startsWith('/admin') ||
+    path === '/social-extractor'
+  ) return null;
+
+  let stickerNames;
+  if (path === '/' || path === '/home') {
+    stickerNames = ['snowman', 'gift-boxes', 'star'];
+  } else if (path === '/about') {
+    stickerNames = ['santa-hat'];
+  } else if (path === '/subscriptions' || path === '/pricing') {
+    stickerNames = ['christmas-tree', 'ornaments', 'bell'];
+  } else if (path === '/contact') {
+    stickerNames = ['gift-boxes', 'wreath', 'candy-cane'];
+  } else if (path === '/web-scraper') {
+    stickerNames = ['snowman', 'garland'];
+  } else if (path === '/group-management') {
+    stickerNames = [null, 'christmas-tree', 'snowman'];
+  } else if (path === '/profile') {
+    stickerNames = ['wreath', 'star'];
+  } else if (path === '/join-team' || path === '/join_team') {
+    stickerNames = ['bell', 'snowflakes'];
+  } else if (path === '/free-user/home') {
+    stickerNames = ['santa-hat', 'gift-boxes', 'star'];
+  } else {
+    return null;
+  }
+
+  const positions = [
+    { top: '18%', left: '1%' },
+    { top: '50%', right: '1%' },
+    { top: '82%', left: '1%' },
+  ];
+
+  return (
+    <div className="absolute inset-0 z-[20] pointer-events-none select-none overflow-hidden" aria-hidden="true">
+      {stickerNames.map((name, index) => {
+        if (!name || !CHRISTMAS_STICKER_IMAGES[name]) return null;
+        return (
+        <img
+          key={`${name}-${index}`}
+          src={CHRISTMAS_STICKER_IMAGES[name]}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={`absolute h-auto opacity-95 ${
+            index === 0
+              ? 'w-10 sm:w-14 md:w-16 lg:w-20'
+              : 'hidden lg:block w-20 xl:w-24'
+          }`}
+          style={{ ...positions[index], transform: `translateY(-50%) rotate(${index % 2 ? 5 : -5}deg)` }}
+        />
+        );
+      })}
+    </div>
+  );
+}
+
+const ROUTE_BACKGROUNDS = [
+  {
+    key: 'subscriptions',
+    desktop: '/backgrounddesktop.webp',
+    mobile: '/bg-mobile.webp',
+  },
+  {
+    key: 'about',
+    desktop: '/aboutbgdesktop.webp',
+    mobile: '/abtpagemobview.webp',
+  },
+  {
+    key: 'webscraper',
+    desktop: '/webscdesk.webp',
+    mobile: '/webscmob.webp',
+  },
+  {
+    key: 'groupscraper',
+    desktop: '/gdesktop.webp',
+    mobile: '/gmob.webp',
+  },
+  {
+    key: 'social',
+    desktop: '/socdesktopview.webp',
+    mobile: '/socmobileview.webp',
+  },
+];
+
+function getActiveBackgroundKey(pathname) {
+  const path = (pathname || '/').toLowerCase();
+  if (path === '/subscriptions' || path === '/pricing') return 'subscriptions';
+  if (path === '/about' || path === '/contact') return 'about';
+  if (path === '/web-scraper') return 'webscraper';
+  if (path === '/group-management') return 'groupscraper';
+  if (path === '/social-extractor') return 'social';
+  return null;
+}
+
+function PersistentRouteBackgrounds() {
+  const location = useLocation();
+  const activeKey = getActiveBackgroundKey(location.pathname);
+  const [preloadSecondary, setPreloadSecondary] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setPreloadSecondary(true), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div
+      className={`fixed inset-0 pointer-events-none z-0 overflow-hidden select-none ${
+        activeKey ? 'opacity-100' : 'opacity-0'
+      }`}
+      aria-hidden="true"
+    >
+      {ROUTE_BACKGROUNDS.map((bg) => {
+        const isActive = bg.key === activeKey;
+        if (!isActive && !preloadSecondary) return null;
+        return (
+          <img
+            key={bg.key}
+            src={isDesktop ? bg.desktop : bg.mobile}
+            alt=""
+            loading="eager"
+            fetchPriority={isActive ? 'high' : 'low'}
+            decoding={isActive ? 'sync' : 'async'}
+            className={`absolute inset-0 w-full h-full object-cover object-center ${
+              isActive
+                ? bg.key === 'subscriptions'
+                  ? 'opacity-75 blur-[10px] scale-[1.06]'
+                  : 'opacity-80 blur-[6px] scale-[1.04]'
+                : 'opacity-0'
+            }`}
+          />
+        );
+      })}
+      <div className="absolute inset-0 bg-[#07100C]/45" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#07100C]/70 via-[#07100C]/35 to-[#07100C]/85" />
+      <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#07100C]/75 via-[#07100C]/30 to-transparent" />
+    </div>
+  );
+}
+
 function App() {
   const ResolvedWhatsAppAuth = typeof WhatsAppAuth === 'function' ? WhatsAppAuth : (WhatsAppAuth?.default || WhatsAppAuth);
   const ResolvedJoinTeamPage = typeof JoinTeamPage === 'function' ? JoinTeamPage : (JoinTeamPage?.default || JoinTeamPage);
@@ -2337,7 +2524,8 @@ function App() {
     <NotificationProvider>
       <BrowserRouter>
         <CreditLimitGuard>
-          <div className="relative min-h-screen">
+          <div className="relative min-h-screen bg-[#07100C]">
+            <PersistentRouteBackgrounds />
             <ResolvedStarBackground />
             <LayoutManager />
             <UrlMask />
@@ -2374,6 +2562,7 @@ function App() {
               <Route path="*" element={<ResolvedWhatsAppAuth />} />
 
             </Routes>
+            <ChristmasPageStickers />
           </div>
         </CreditLimitGuard>
       </BrowserRouter>

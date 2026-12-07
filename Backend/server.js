@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const http = require('http'); 
+const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 const { Server } = require('socket.io'); // Socket.io
@@ -22,27 +23,80 @@ const processedAiMessageIds = new Set();
 const app = express();
 const server = http.createServer(app);
 
+// Allowed origins list including goye.in
+const allowedOrigins = [
+  "https://goye.in",
+  "http://goye.in",
+  "https://www.goye.in",
+  "http://www.goye.in",
+  "https://goyeorg.lcind.space",
+  "http://localhost:3000",
+  "http://localhost:5000",
+  "https://goyeorg-mije.onrender.com"
+];
+
 // Universal CORS setup for Socket.io
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: (origin, callback) => callback(null, true),
     methods: ["GET", "POST", "OPTIONS"],
     credentials: true
   },
   maxHttpBufferSize: 1e8 // 100 MB limit for videos
 });
 
-// Universal Express CORS (allows Render frontend, lcind.space, localhost)
+// Universal Express CORS with explicit goye.in access
 app.use(cors({
-  origin: true,
+  origin: (origin, callback) => callback(null, true),
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
   allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept", "Origin"]
 }));
+
+// Fallback headers to guarantee 100% CORS access for goye.in
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  res.header("Access-Control-Allow-Origin", origin || "*");
+  res.header("Access-Control-Allow-Credentials", "true");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Accept, Origin");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(200);
+  }
+  next();
+});
 app.options(/(.*)/, cors());
 
 app.use(express.json({ limit: '100mb' }));
 app.use(express.urlencoded({ limit: '100mb', extended: true }));
+
+// Lightweight built-in gzip compression for JSON responses (>= 1 KB) to reduce Render bandwidth
+app.use((req, res, next) => {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!/\bgzip\b/i.test(acceptEncoding)) return next();
+
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    if (res.headersSent) return origJson(body);
+    try {
+      const jsonStr = JSON.stringify(body);
+      if (!jsonStr || jsonStr.length < 1024) {
+        return origJson(body);
+      }
+      zlib.gzip(Buffer.from(jsonStr, 'utf8'), (err, compressed) => {
+        if (err || res.headersSent) return origJson(body);
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Content-Length', compressed.length);
+        res.end(compressed);
+      });
+    } catch (e) {
+      return origJson(body);
+    }
+  };
+  next();
+});
 
 app.use('/api/subscription-requests', subscriptionRequestRoutes);
 

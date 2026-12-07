@@ -3,6 +3,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html, body {
+  background-color: #07100C;
+}
+
 @keyframes gyBadgeFloat {
   0%, 100% {
     transform: translateY(0px);

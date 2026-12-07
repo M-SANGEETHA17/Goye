@@ -1,3 +1,5 @@
+import ChristmasCornerSanta from './ChristmasCornerSanta';
+import { CardMeltingSnowCap } from './ChristmasSideStickers';
 import React, { useState, useEffect, useRef } from "react";
 import { FiSearch, FiMapPin, FiPhone, FiCheckCircle, FiCheck, FiX, FiLayers, FiActivity, FiRefreshCw, FiTrash2 } from "react-icons/fi";
 import { FaBuilding, FaStar, FaDownload, FaPlay } from "react-icons/fa";
@@ -455,7 +457,7 @@ export default function WebScraper() {
 
   return (
     <div
-      className="min-h-screen w-full bg-[#212122] py-6 sm:py-12 px-2.5 sm:px-6 md:px-8 pb-28 sm:pb-12 text-white relative overflow-x-hidden"
+      className="min-h-screen w-full bg-transparent py-6 sm:py-12 px-2.5 sm:px-6 md:px-8 pb-28 sm:pb-12 text-white relative overflow-x-hidden"
       style={{
         fontFamily: "'Space Grotesk', 'Inter', system-ui, sans-serif"
       }}
@@ -466,6 +468,48 @@ export default function WebScraper() {
       `}</style>
 
       {/* Ambient background glows */}
+      <style>{`
+        @keyframes gyBaubleSway {
+          0%, 100% { transform: rotate(-5deg); }
+          50% { transform: rotate(5deg); }
+        }
+        @keyframes gySnowDriftScraper { 
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+          20% { opacity: 0.8; }
+          80% { opacity: 0.8; }
+          100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes gyMeltDrop {
+          0% { transform: translateY(0) scale(0.8); opacity: 0; }
+          20% { opacity: 0.9; transform: translateY(3px) scale(1); }
+          80% { opacity: 0.55; }
+          100% { transform: translateY(24px) scale(0.65); opacity: 0; }
+        }
+      `}</style>
+
+      {/* Falling Snowflakes */}
+      {[
+        { left: '6%', dur: '9s', delay: '0s', size: 'text-sm' },
+        { left: '18%', dur: '12s', delay: '2s', size: 'text-xs' },
+        { left: '32%', dur: '8s', delay: '4s', size: 'text-base' },
+        { left: '50%', dur: '10s', delay: '1s', size: 'text-xs' },
+        { left: '68%', dur: '11s', delay: '3s', size: 'text-sm' },
+        { left: '84%', dur: '9s', delay: '5s', size: 'text-base' },
+        { left: '94%', dur: '13s', delay: '2s', size: 'text-xs' },
+      ].map((s, i) => (
+        <div
+          key={i}
+          className={`fixed top-[-20px] pointer-events-none select-none text-white/40 ${s.size} z-10`}
+          style={{
+            left: s.left,
+            animation: `gySnowDriftScraper ${s.dur} linear infinite`,
+            animationDelay: s.delay
+          }}
+        >
+          ❄
+        </div>
+      ))}
+
       <div className="absolute top-0 left-4 sm:left-20 w-48 h-48 sm:w-80 sm:h-80 bg-[#25D366] rounded-full mix-blend-screen filter blur-3xl opacity-[0.09]" style={{ animation: "gyFloat 9s ease-in-out infinite" }}></div>
       <div className="absolute bottom-20 right-4 sm:right-20 w-56 h-56 sm:w-96 sm:h-96 bg-[#128C7E] rounded-full mix-blend-screen filter blur-3xl opacity-[0.12]" style={{ animation: "gyFloat 11s ease-in-out infinite", animationDelay: "2s" }}></div>
 
@@ -527,19 +571,19 @@ export default function WebScraper() {
         {/* Header Title */}
         <div className="text-center mb-6 sm:mb-10 relative">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[100px] bg-[#25D366]/20 blur-[80px] rounded-full pointer-events-none"></div>
-          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-[#25D366]/20 to-[#128C7E]/20 border border-[#25D366]/30 text-[#25D366] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-3 sm:mb-4 shadow-[0_0_15px_rgba(37,211,102,0.2)] animate-pulse">
-            <FiLayers size={13} className="animate-bounce" /> Real-Time Lead Discovery
-          </div>
           <h1 className="text-2xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-2 sm:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[#25D366] via-emerald-200 to-[#128C7E] drop-shadow-[0_0_25px_rgba(37,211,102,0.3)]">
             Google Maps Web Scraper
           </h1>
           <p className="text-white/60 mt-1 sm:mt-2 text-xs sm:text-base md:text-lg font-medium max-w-2xl mx-auto leading-relaxed px-1">
             Instantly search local businesses, extract <span className="text-[#25D366]">verified phone numbers</span>, addresses, and export them directly to Excel with a single click.
           </p>
+
+          
         </div>
         
         {/* ================= DYNAMIC SEARCH CONTROLS ================= */}
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+        <div className="relative bg-[#0d1b15]/90 border border-emerald-500/25 hover:border-emerald-500/40 rounded-2xl sm:rounded-3xl p-3.5 pt-9 sm:p-6 sm:pt-11 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition-all duration-300 overflow-visible">
+          <CardMeltingSnowCap idPrefix="wsSearch" />
           <form onSubmit={handleStartScrape} className="flex flex-col lg:flex-row items-center gap-3.5">
             
             {/* Search Query Input */}
@@ -613,7 +657,9 @@ export default function WebScraper() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5">
           
           {/* Card 1: Places Found */}
-          <div className="bg-[#121A16]/80 border border-white/5 hover:border-[#25D366]/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.2)] hover:shadow-[0_15px_40px_rgba(37,211,102,0.15)] backdrop-blur-xl relative overflow-hidden group transition-all duration-500 hover:-translate-y-2 cursor-default">
+          <div className="bg-[#0e1a14]/90 border border-emerald-500/20 hover:border-emerald-400/60 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgba(16,185,129,0.12)] hover:shadow-[0_15px_40px_rgba(16,185,129,0.22)] backdrop-blur-xl relative overflow-hidden group transition-all duration-500 hover:-translate-y-1.5 cursor-default">
+            {/* Top Frost Accent Line */}
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-br from-[#25D366]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             <div className="flex items-center justify-between relative z-10">
               <div>
@@ -630,7 +676,9 @@ export default function WebScraper() {
           </div>
 
           {/* Card 2: Phones Extracted */}
-          <div className="bg-[#121A16]/80 border border-white/5 hover:border-[#25D366]/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.2)] hover:shadow-[0_15px_40px_rgba(37,211,102,0.15)] backdrop-blur-xl relative overflow-hidden group transition-all duration-500 hover:-translate-y-2 cursor-default">
+          <div className="bg-[#170e12]/90 border border-rose-500/20 hover:border-rose-400/60 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgba(244,63,94,0.12)] hover:shadow-[0_15px_40px_rgba(244,63,94,0.22)] backdrop-blur-xl relative overflow-hidden group transition-all duration-500 hover:-translate-y-1.5 cursor-default">
+            {/* Top Frost Accent Line */}
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-rose-400/40 to-transparent pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-br from-[#25D366]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             <div className="flex items-center justify-between relative z-10">
               <div>
@@ -649,13 +697,15 @@ export default function WebScraper() {
           </div>
 
           {/* Card 3: Status */}
-          <div className={`bg-white/[0.03] rounded-2xl p-5 backdrop-blur-xl relative overflow-hidden group transition-all duration-300 border ${
+          <div className={`bg-[#17140c]/90 rounded-2xl p-5 backdrop-blur-xl relative overflow-hidden group transition-all duration-300 border ${
             scrapeFailed
-              ? "border-red-500/40 hover:border-red-500"
+              ? "border-red-500/50 hover:border-red-500 shadow-[0_8px_30px_rgba(239,68,68,0.15)]"
               : isScraping
-              ? "border-yellow-500/40 shadow-[0_0_20px_rgba(234,179,8,0.15)]"
-              : "border-white/10 hover:border-[#25D366]/40"
+              ? "border-amber-400/50 shadow-[0_8px_30px_rgba(245,158,11,0.2)] animate-pulse"
+              : "border-amber-400/25 hover:border-amber-300/60 shadow-[0_8px_30px_rgba(245,158,11,0.12)]"
           }`}>
+            {/* Top Frost Accent Line */}
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent pointer-events-none" />
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-white/50 mb-2">Scraping Status</p>
@@ -696,7 +746,9 @@ export default function WebScraper() {
         </div>
 
         {/* ================= HIGH-CONTRAST DARK DATA TABLE ================= */}
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl sm:rounded-3xl shadow-[0_12px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl overflow-hidden">
+        <div className="relative bg-[#0b1712]/90 border border-emerald-500/25 rounded-2xl sm:rounded-3xl shadow-[0_16px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl overflow-hidden">
+          {/* Subtle Crystalline Frost Line */}
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent pointer-events-none" />
           
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -881,6 +933,8 @@ export default function WebScraper() {
         </div>
 
       </div>
+      {/* Christmas 3D Dancing Santa in Bottom Corner */}
+      <ChristmasCornerSanta />
     </div>
   );
 }

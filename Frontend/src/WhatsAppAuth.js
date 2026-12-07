@@ -7,6 +7,7 @@ import * as XLSX from 'xlsx';
 import { FiClock, FiLayers, FiPhone, FiCheck, FiSparkles, FiTrash2, FiSend } from 'react-icons/fi';
 import TeamCampaignModal from './User-Component/TeamCampaignModal';
 import TeamLobby from './User-Component/TeamLobby';
+import ChristmasCornerSanta from './User-Component/ChristmasCornerSanta';
 import API_BASE_URL from './config';
 
 const socket = io(API_BASE_URL, {
@@ -1072,7 +1073,33 @@ export default function WhatsAppAuth() {
     }, [isLockedOut]);
 
     return (
-        <div id="gy-top" className="min-h-screen w-full bg-[#212122] transition-all duration-700 relative overflow-x-hidden overflow-y-visible flex flex-col">
+        <div id="gy-top" className="min-h-screen w-full bg-[#0B141A] transition-all duration-700 relative overflow-x-hidden overflow-y-visible flex flex-col">
+
+            {/* Home & Message Configuration Responsive Christmas Background (Desktop vs Mobile) */}
+            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none" aria-hidden="true">
+                {/* Desktop Background Image */}
+                <img
+                    src="/backgrounddesktop.webp"
+                    alt=""
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="sync"
+                    className="hidden md:block w-full h-full object-cover object-center opacity-75 blur-[10px] scale-[1.06]"
+                />
+                {/* Mobile Background Image */}
+                <img
+                    src="/bg-mobile.webp"
+                    alt=""
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="sync"
+                    className="block md:hidden w-full h-full object-cover object-center opacity-75 blur-[10px] scale-[1.06]"
+                />
+                {/* Smart Readability Vignette & Scrim (keeps artwork clear while keeping text crisp) */}
+                <div className="absolute inset-0 bg-[#07100C]/45" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#07100C]/70 via-[#07100C]/35 to-[#07100C]/85" />
+                <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#07100C]/75 via-[#07100C]/30 to-transparent" />
+            </div>
 
             <style>{`
                 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
@@ -1109,9 +1136,13 @@ export default function WhatsAppAuth() {
             `}</style>
 
             {/* ================= MAIN ================= */}
-            <main className="flex-1 relative">
+            <main className="flex-1 relative z-10">
+                {/* Christmas Festive Background Ambient Aurora (Red, Gold & Emerald glow) */}
                 <div className="absolute top-10 left-4 sm:left-10 w-40 h-40 sm:w-72 sm:h-72 bg-[#25D366] rounded-full mix-blend-multiply filter blur-3xl opacity-[0.08]" style={{ animation: 'gyFloat 9s ease-in-out infinite' }}></div>
                 <div className="absolute bottom-10 right-4 sm:right-10 w-48 h-48 sm:w-96 sm:h-96 bg-green-300 rounded-full mix-blend-multiply filter blur-3xl opacity-[0.12]" style={{ animation: 'gyFloatSlow 11s ease-in-out infinite', animationDelay: '2s' }}></div>
+                <div className="absolute top-24 left-1/4 w-72 h-72 sm:w-[480px] sm:h-[480px] bg-red-600/10 rounded-full filter blur-[100px] pointer-events-none" style={{ animation: 'gyFloat 14s ease-in-out infinite' }}></div>
+                <div className="absolute top-40 right-1/4 w-64 h-64 sm:w-[420px] sm:h-[420px] bg-amber-400/10 rounded-full filter blur-[90px] pointer-events-none" style={{ animation: 'gyFloatSlow 16s ease-in-out infinite', animationDelay: '3s' }}></div>
+                <div className="absolute top-10 left-1/3 w-80 h-80 sm:w-[500px] sm:h-[500px] bg-emerald-600/10 rounded-full filter blur-[110px] pointer-events-none" style={{ animation: 'gyFloat 18s ease-in-out infinite', animationDelay: '1s' }}></div>
 
                 {/* ============ LANDING PAGE (not yet connecting a device) ============ */}
                 {!startClicked && (
@@ -1133,17 +1164,17 @@ export default function WhatsAppAuth() {
                                     </span>
                                 </div>
 
-                                <h1 className="gy-display text-[2.75rem] sm:text-6xl md:text-7xl font-black text-white mb-6 tracking-tighter leading-[0.95] break-words">
+                                <h1 className="gy-display text-[2.75rem] sm:text-6xl md:text-7xl font-black text-white mb-6 tracking-tighter leading-[0.95] break-words drop-shadow-[0_4px_18px_rgba(0,0,0,0.8)]">
                                     Reach Thousands <br className="hidden sm:block" />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#128C7E] via-[#25D366] to-[#128C7E] gy-gradient-text">Instantly.</span>
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#16A34A] via-[#FACC15] to-[#25D366] gy-gradient-text drop-shadow-[0_2px_14px_rgba(250,204,21,0.35)]">Instantly.</span>
                                 </h1>
 
-                                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#25D366]/10 border border-[#25D366]/30 text-xs sm:text-sm font-bold text-white mb-6 shadow-[0_0_20px_rgba(37,211,102,0.15)]">
+                                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#07100C]/65 backdrop-blur-md border border-[#25D366]/35 text-xs sm:text-sm font-bold text-white mb-6 shadow-[0_0_20px_rgba(37,211,102,0.18)]">
                                     <span className="px-2.5 py-0.5 rounded-full bg-[#25D366] text-black font-extrabold text-xs">⚡ 100% FREE</span>
-                                    <span className="text-white/90">WhatsApp Bulk Messaging Software</span>
+                                    <span className="text-white/95">WhatsApp Bulk Messaging Software</span>
                                 </div>
 
-                                <p className="text-white/50 text-base sm:text-lg mb-9 max-w-md mx-auto lg:mx-0 leading-relaxed">
+                                <p className="text-white/85 text-base sm:text-lg mb-9 max-w-md mx-auto lg:mx-0 leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
 Connect your WhatsApp and start sending bulk messages instantly with our LC Product.<br></br>
 A free, fast, and reliable WhatsApp bulk messaging software for businesses and teams to grow faster.<br></br>
 <b>Reach More Customers & Achieve New Heights.</b>
@@ -1189,15 +1220,25 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
                             <div className="gy-pop relative w-full flex justify-center" style={{ animationDelay: '150ms' }}>
                                 <div className="relative mx-auto w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none lg:w-[720px] xl:w-[760px] lg:h-[640px]">
 
-                                    {/* Ambient glow */}
-                                    <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#25D366]/20 via-green-400/10 to-transparent blur-3xl -z-10"></div>
+                                    {/* Ambient glow with festive Christmas green, gold, and red accents */}
+                                    <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#25D366]/25 via-[#FACC15]/15 to-[#EF4444]/15 blur-3xl -z-10"></div>
 
                                     {/* ===== Phone mockup (always centered) ===== */}
                                     <div className="relative z-20 mx-auto mb-6 w-[240px] sm:w-[262px] lg:absolute lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:mb-0">
                                         {/* Soft natural shadow beneath the phone */}
                                         <div className="absolute left-1/2 -translate-x-1/2 -bottom-4 w-[70%] h-6 rounded-full bg-black/50 blur-xl -z-10"></div>
 
-                                        <div className="relative rounded-[2.1rem] bg-gradient-to-b from-[#0E1A20] to-[#060B0D] border-[6px] border-[#1B2A30] shadow-[0_25px_55px_rgba(0,0,0,0.5),0_0_30px_rgba(37,211,102,0.12)] overflow-hidden">
+                                        {/* Big festive Santa Cap tucked neatly onto phone top-left corner */}
+                                        <img
+                                            src="/sticker-hat.webp"
+                                            alt=""
+                                            aria-hidden="true"
+                                            fetchPriority="high"
+                                            decoding="async"
+                                            className="absolute -top-7 -left-5 sm:-top-8 sm:-left-6 z-0 w-16 sm:w-20 max-w-none h-auto pointer-events-none select-none -rotate-[10deg] drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)]"
+                                        />
+
+                                        <div className="relative z-10 rounded-[2.1rem] bg-gradient-to-b from-[#0E1A20] to-[#060B0D] border-[6px] border-[#1B2A30] shadow-[0_25px_55px_rgba(0,0,0,0.5),0_0_30px_rgba(37,211,102,0.12)] overflow-hidden">
                                             {/* Status bar */}
                                             <div className="flex items-center justify-between px-5 pt-3 pb-1">
                                                 <span className="text-[10px] font-bold text-white/70 tracking-wide">9:41</span>
@@ -1529,19 +1570,68 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
                                     desc: "Round-the-clock priority support to resolve your broadcast queries anytime.",
                                     delay: "480ms"
                                 }
-                            ].map((item, idx) => (
-                                <div 
-                                    key={idx}
-                                    className="gy-pop gy-tilt bg-white/[0.03] p-6 sm:p-8 rounded-3xl shadow-[0_2px_16px_rgba(0,0,0,0.2)] border border-white/10 hover:shadow-[0_20px_40px_rgba(37,211,102,0.18)] hover:border-[#25D366]/40 transition-all duration-300" 
-                                    style={{ animationDelay: item.delay }}
-                                >
-                                    <div className="w-14 h-14 bg-[#25D366]/10 text-[#25D366] rounded-2xl flex items-center justify-center mb-5 text-2xl">
-                                        {item.icon}
+                            ].map((item, idx) => {
+                                const themeIdx = idx % 3;
+                                
+                                // Alternating Festive Trio Theme
+                                let cardTheme = "from-emerald-500/[0.08] via-emerald-950/[0.18] to-black/60 border-emerald-400/35 shadow-[0_10px_30px_rgba(16,185,129,0.12)] hover:border-emerald-300 hover:shadow-[0_20px_45px_rgba(16,185,129,0.25)]";
+                                let iconBox = "bg-emerald-500/15 text-emerald-400 border border-emerald-400/30 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(52,211,153,0.4)]";
+                                let cornerCharm = "❄️";
+                                let cornerHolly = "🌿";
+                                let titleHover = "group-hover:text-emerald-300";
+
+                                if (themeIdx === 1) {
+                                    // Velvet Berry Ruby Theme
+                                    cardTheme = "from-rose-500/[0.08] via-rose-950/[0.18] to-black/60 border-rose-400/35 shadow-[0_10px_30px_rgba(244,63,94,0.12)] hover:border-rose-300 hover:shadow-[0_20px_45px_rgba(244,63,94,0.25)]";
+                                    iconBox = "bg-rose-500/15 text-rose-400 border border-rose-400/30 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(244,63,94,0.4)]";
+                                    cornerCharm = "🎁";
+                                    cornerHolly = "🎀";
+                                    titleHover = "group-hover:text-rose-300";
+                                } else if (themeIdx === 2) {
+                                    // Starlight Gold Amber Theme
+                                    cardTheme = "from-amber-400/[0.08] via-amber-950/[0.18] to-black/60 border-amber-300/35 shadow-[0_10px_30px_rgba(245,158,11,0.12)] hover:border-amber-200 hover:shadow-[0_20px_45px_rgba(245,158,11,0.25)]";
+                                    iconBox = "bg-amber-400/15 text-amber-300 border border-amber-300/30 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(245,158,11,0.4)]";
+                                    cornerCharm = "⭐";
+                                    cornerHolly = "🔔";
+                                    titleHover = "group-hover:text-amber-200";
+                                }
+
+                                return (
+                                    <div 
+                                        key={idx}
+                                        className={`gy-pop gy-tilt group relative backdrop-blur-xl bg-gradient-to-b p-6 sm:p-8 rounded-3xl border-2 transition-all duration-300 hover:-translate-y-2 overflow-hidden flex flex-col justify-between ${cardTheme}`} 
+                                        style={{ animationDelay: item.delay }}
+                                    >
+                                        {/* Delicate Puffy Snow Cap on Top Edge */}
+                                        <div className="absolute -top-0.5 left-0 right-0 h-4.5 pointer-events-none z-10 overflow-hidden">
+                                            <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.2)] opacity-90">
+                                                <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                                            </svg>
+                                        </div>
+
+                                        {/* Cute Corner Festive Charm */}
+                                        <div className="absolute top-2.5 right-3.5 z-20 flex items-center select-none pointer-events-none">
+                                            <span className="text-xs">{cornerHolly}</span>
+                                            <span className="text-xs ml-1">{cornerCharm}</span>
+                                        </div>
+
+                                        <div>
+                                            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-5 text-2xl transition-all duration-300 backdrop-blur-sm ${iconBox}`}>
+                                                {item.icon}
+                                            </div>
+                                            <h3 className={`gy-display text-lg sm:text-xl font-bold text-white mb-2 transition-colors ${titleHover}`}>
+                                                {item.title}
+                                            </h3>
+                                            <p className="text-sm text-white/60 leading-relaxed font-normal">
+                                                {item.desc}
+                                            </p>
+                                        </div>
+
+                                        {/* Bottom Subtle Frost Shimmer */}
+                                        <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-t from-white/15 to-transparent pointer-events-none"></div>
                                     </div>
-                                    <h3 className="gy-display text-lg sm:text-xl font-bold text-white mb-2">{item.title}</h3>
-                                    <p className="text-sm text-white/50 leading-relaxed">{item.desc}</p>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
 
                         {/* How it works */}
@@ -1683,20 +1773,38 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
                             {/* Header Section */}
                             <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-7 pb-4 sm:pb-6 border-b border-white/10">
                                 <div className="flex items-center gap-3 sm:gap-4">
-                                    <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-[#128C7E] to-[#25D366] p-0.5 shadow-[0_4px_20px_rgba(37,211,102,0.3)] shrink-0 flex items-center justify-center">
-                                        <div className="w-full h-full bg-[#111814] rounded-[14px] flex items-center justify-center text-[#25D366] text-base sm:text-xl">
-                                            <FaPaperPlane />
-                                        </div>
+                                    <div className="relative w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-[#128C7E] to-[#25D366] p-0.5 shadow-[0_4px_20px_rgba(37,211,102,0.3)] shrink-0 flex items-center justify-center">
+                                        <img src="/santashield.jpg" alt="Santa" className="w-full h-full rounded-[14px] object-cover" />
+                                        <span className="absolute -bottom-1 -right-1 text-xs">✨</span>
                                     </div>
                                     <div>
-                                        <div className="flex items-center gap-2.5">
-                                            <h2 className="gy-display text-xl sm:text-3xl font-extrabold text-white tracking-tight">Message Configuration</h2>
+                                        <div className="flex items-center gap-2">
+                                            <h2 className="gy-display text-xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center">
+                                                <span>Message Configuration</span>
+                                                <span className="inline-block text-xl sm:text-2xl ml-2 -rotate-12 select-none pointer-events-none">🎅</span>
+                                            </h2>
                                         </div>
-                                        <p className="text-xs sm:text-sm text-white/50 mt-1 font-medium">Add your audience recipients, compose your message, and broadcast effortlessly.</p>
+                                        <p className="text-xs sm:text-sm text-white/50 mt-1 font-medium">Add your audience recipients, compose your message, and broadcast effortlessly with Christmas speed.</p>
                                     </div>
                                 </div>
-                                <div className="hidden sm:inline-flex items-center gap-2 bg-[#25D366]/10 border border-[#25D366]/30 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#25D366] shadow-sm">
-                                    <FaBolt className="animate-pulse" /> Ready to Broadcast
+                                {/* Festive Christmas Mascots Header Cluster */}
+                                <div className="hidden sm:flex items-center gap-2.5 bg-gradient-to-r from-emerald-950/80 via-black/50 to-rose-950/80 border border-amber-400/30 px-3.5 py-1.5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.5)] backdrop-blur-md select-none">
+                                    <div className="flex items-center -space-x-1.5">
+                                        <div className="relative z-10 w-7 h-7 rounded-full p-[1px] bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md border border-amber-300 overflow-hidden">
+                                            <img src="/christmastree.jpg" alt="Tree" className="w-full h-full object-cover" />
+                                        </div>
+                                        <div className="relative z-20 w-8 h-8 rounded-full p-[1px] bg-gradient-to-tr from-rose-500 to-rose-300 shadow-lg border border-rose-300 overflow-hidden scale-110">
+                                            <img src="/santashield.jpg" alt="Santa" className="w-full h-full object-cover" />
+                                        </div>
+                                        <div className="relative z-10 w-7 h-7 rounded-full p-[1px] bg-gradient-to-tr from-emerald-400 to-emerald-200 shadow-md border border-emerald-300 overflow-hidden">
+                                            <img src="/gifts.jpg" alt="Gifts" className="w-full h-full object-cover" />
+                                        </div>
+                                    </div>
+                                    <div className="h-3.5 w-px bg-white/20 mx-0.5" />
+                                    <span className="text-xs font-extrabold text-amber-200 tracking-wide flex items-center gap-1 drop-shadow-sm">
+                                        <span>Merry Christmas</span>
+                                        <span className="text-sm">🎄</span>
+                                    </span>
                                 </div>
                             </div>
 
@@ -1704,14 +1812,27 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
 
                                 {/* LEFT CARD: RECIPIENTS */}
-                                <div className="bg-[#142019]/75 hover:bg-[#16241c]/85 border border-white/10 hover:border-[#25D366]/30 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 space-y-4 sm:space-y-6 shadow-[0_8px_30px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all duration-300 flex flex-col justify-between">
+                                <div className="relative bg-[#0d1c16]/90 hover:bg-[#0f221b]/95 border-2 border-emerald-500/30 hover:border-emerald-400/60 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 space-y-4 sm:space-y-6 shadow-[0_15px_45px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden">
+                                    {/* Top Snow Cap */}
+                                    <div className="absolute -top-0.5 left-0 right-0 h-3.5 pointer-events-none z-20 overflow-hidden rounded-t-2xl sm:rounded-t-3xl">
+                                        <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-90">
+                                            <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                                        </svg>
+                                    </div>
+                                    {/* Christmas Tree Polar Wax Seal Stamp */}
+                                    <div className="absolute top-2.5 right-3.5 z-20 pointer-events-none select-none -rotate-6 transition-transform duration-300 hover:rotate-0">
+                                        <div className="relative w-10 h-10 rounded-full p-[2px] bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-[0_4px_14px_rgba(245,158,11,0.4)] border border-amber-200/60 overflow-hidden">
+                                            <img src="/christmastree.jpg" alt="Christmas Tree Stamp" className="w-full h-full rounded-full object-cover" />
+                                            <div className="absolute inset-0 rounded-full border border-dashed border-amber-100/90 pointer-events-none" />
+                                        </div>
+                                    </div>
                                     <div className="space-y-6">
                                         
                                         {/* Card Top Title */}
-                                        <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                                        <div className="flex items-center justify-between pb-4 border-b border-white/10 pr-12">
                                             <div className="flex items-center gap-2.5">
-                                                <div className="w-8 h-8 rounded-xl bg-[#25D366]/15 border border-[#25D366]/30 flex items-center justify-center text-[#25D366] text-sm">
-                                                    <FaUsers />
+                                                <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-[#25D366] text-sm overflow-hidden">
+                                                    <img src="/christmastree.jpg" alt="Tree" className="w-full h-full object-cover" />
                                                 </div>
                                                 <h3 className="text-base font-extrabold text-white tracking-tight">Audience & Contacts</h3>
                                             </div>
@@ -1785,9 +1906,9 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
                                             </div>
 
                                             {/* Download Sample Excel Template Card */}
-                                            <div className="mt-4 p-4 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-[#25D366]/30 transition-all duration-300 flex items-start gap-3.5">
-                                                <div className="w-9 h-9 rounded-xl bg-[#25D366]/15 border border-[#25D366]/25 flex items-center justify-center text-[#25D366] text-base shrink-0 mt-0.5">
-                                                    <FaDownload />
+                                            <div className="mt-4 p-4 rounded-2xl bg-white/[0.02] border border-emerald-500/25 hover:border-emerald-400/50 transition-all duration-300 flex items-start gap-3.5">
+                                                <div className="w-9 h-9 rounded-xl overflow-hidden border border-amber-400/40 shadow-sm flex items-center justify-center shrink-0 mt-0.5">
+                                                    <img src="/gifts.jpg" alt="Christmas Gifts" className="w-full h-full object-cover" />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -1854,14 +1975,27 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
                                 </div>
 
                                 {/* RIGHT CARD: MESSAGE & CONTENT */}
-                                <div className="bg-[#142019]/75 hover:bg-[#16241c]/85 border border-white/10 hover:border-[#25D366]/30 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 space-y-4 sm:space-y-6 shadow-[0_8px_30px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all duration-300 flex flex-col justify-between">
+                                <div className="relative bg-[#0d1c16]/90 hover:bg-[#0f221b]/95 border-2 border-emerald-500/30 hover:border-emerald-400/60 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 space-y-4 sm:space-y-6 shadow-[0_15px_45px_rgba(0,0,0,0.4)] backdrop-blur-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden">
+                                    {/* Top Snow Cap */}
+                                    <div className="absolute -top-0.5 left-0 right-0 h-3.5 pointer-events-none z-20 overflow-hidden rounded-t-2xl sm:rounded-t-3xl">
+                                        <svg viewBox="0 0 500 35" preserveAspectRatio="none" className="w-full h-full fill-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] opacity-90">
+                                            <path d="M0,0 L500,0 L500,10 Q470,25 440,12 Q400,28 365,14 Q325,26 285,12 Q245,30 205,14 Q165,27 125,11 Q85,28 45,12 Q20,24 0,9 Z" />
+                                        </svg>
+                                    </div>
+                                    {/* Gifts Polar Wax Seal Stamp */}
+                                    <div className="absolute top-2.5 right-3.5 z-20 pointer-events-none select-none rotate-6 transition-transform duration-300 hover:rotate-0">
+                                        <div className="relative w-10 h-10 rounded-full p-[2px] bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-[0_4px_14px_rgba(245,158,11,0.4)] border border-amber-200/60 overflow-hidden">
+                                            <img src="/gifts.jpg" alt="Christmas Gifts Stamp" className="w-full h-full rounded-full object-cover" />
+                                            <div className="absolute inset-0 rounded-full border border-dashed border-amber-100/90 pointer-events-none" />
+                                        </div>
+                                    </div>
                                     <div className="space-y-4 sm:space-y-6">
 
                                         {/* Card Top Title */}
-                                        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-white/10">
+                                        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-white/10 pr-12">
                                             <div className="flex items-center gap-2 sm:gap-2.5">
-                                                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#25D366]/15 border border-[#25D366]/30 flex items-center justify-center text-[#25D366] text-xs sm:text-sm">
-                                                    <FaCommentDots />
+                                                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-rose-300 text-xs sm:text-sm overflow-hidden">
+                                                    <img src="/gifts.jpg" alt="Gifts" className="w-full h-full object-cover" />
                                                 </div>
                                                 <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight">Message Composer</h3>
                                             </div>
@@ -2416,7 +2550,7 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
                                         </>
                                     ) : (
                                         <>
-                                            <FaPaperPlane className="text-sm sm:text-base" /> 
+                                            <img src="/santashield.jpg" alt="Santa" className="w-5 h-5 rounded-full object-cover border border-black/40 shrink-0 shadow-sm" />
                                             <span>{isScheduling ? "Schedule Broadcast" : "Send Broadcast Messages"}</span>
                                         </>
                                     )}
@@ -2531,7 +2665,7 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
             </main>
 
             {/* ================= FOOTER ================= */}
-            <footer className="relative bg-[#212122] mt-auto">
+            <footer className="relative z-10 bg-[#0B141A]/90 backdrop-blur-md mt-auto">
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#25D366]/50 to-transparent"></div>
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
@@ -2683,6 +2817,9 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
                     </div>
                 </div>
             )}
+
+            {/* Christmas Theme: Cute 3D Floating Santa in Bottom Corner */}
+            <ChristmasCornerSanta />
         </div>
     );
 }

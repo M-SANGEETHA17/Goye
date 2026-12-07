@@ -307,9 +307,19 @@ export const NotificationProvider = ({ children }) => {
       fetchCredits();
 
       const interval = setInterval(() => {
-        fetchNotifications();
-        fetchCredits();
-      }, 5000);
+        if (!document.hidden) {
+          fetchNotifications();
+          fetchCredits();
+        }
+      }, 45000);
+
+      const handleVisibilityChange = () => {
+        if (!document.hidden) {
+          fetchNotifications();
+          fetchCredits();
+        }
+      };
+      document.addEventListener('visibilitychange', handleVisibilityChange);
 
       const expiryTicker = setInterval(() => {
         const expiresAt = localStorage.getItem('subscriptionExpiresAt');
@@ -333,6 +343,7 @@ export const NotificationProvider = ({ children }) => {
       return () => {
         clearInterval(interval);
         clearInterval(expiryTicker);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
       };
     } else {
       setNotifications([]);

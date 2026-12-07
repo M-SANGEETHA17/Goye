@@ -1,3 +1,5 @@
+import ChristmasCornerSanta from './User-Component/ChristmasCornerSanta';
+import { ChristmasHeroHat, CardMeltingSnowCap } from './User-Component/ChristmasSideStickers';
 import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { FiSearch, FiUsers, FiUser, FiDownload, FiRefreshCw, FiWifiOff, FiPhone, FiUpload, FiX, FiExternalLink, FiCheckCircle } from "react-icons/fi";
 import { FcGoogle } from "react-icons/fc";
@@ -5,6 +7,85 @@ import * as XLSX from "xlsx";
 import { socket as whatsappSocket } from "./WhatsAppAuth";
 
 const API_BASE = (process.env.REACT_APP_API_URL || "https://goyeorg-mije.onrender.com").replace(/\/+$/, "");
+
+function CapsuleMeltingSnowCap() {
+  const pillSnowPath =
+    "M 2,34 C 3,15 16,6 42,5 C 88,3 132,7 180,5 C 228,3 272,7 318,5 C 344,6 357,15 358,34 C 357,39 353,41 349,38 C 345,35 344,24 334,21 C 324,20 321,31 316,31 C 311,31 307,18 294,18 C 282,18 278,27 273,27 C 268,27 264,17 248,17 C 232,17 228,24 222,24 C 216,24 211,17 196,17 C 184,17 180,32 174,32 C 168,32 164,17 148,17 C 132,17 128,25 122,25 C 116,25 112,17 96,17 C 81,17 77,28 71,28 C 65,28 61,18 46,18 C 34,19 30,30 25,30 C 20,30 16,22 10,25 C 5,28 3,39 2,34 Z";
+
+  return (
+    <div
+      className="absolute -top-3 sm:-top-3.5 -inset-x-1 h-[36px] sm:h-[40px] pointer-events-none z-20 select-none overflow-visible"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 360 44"
+        preserveAspectRatio="none"
+        className="w-full h-full overflow-visible drop-shadow-[0_4px_8px_rgba(0,0,0,0.55)]"
+      >
+        <defs>
+          <linearGradient id="gmCapSnowGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="42%" stopColor="#F4F8FC" />
+            <stop offset="80%" stopColor="#E3EEF6" />
+            <stop offset="100%" stopColor="#C9DBE9" />
+          </linearGradient>
+          <radialGradient id="gmCapBulbGlow" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+            <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
+          <filter id="gmCapBlurSoft" x="-10%" y="-25%" width="120%" height="150%">
+            <feGaussianBlur stdDeviation="2" />
+          </filter>
+          <filter id="gmCapBlurRim" x="-10%" y="-25%" width="120%" height="150%">
+            <feGaussianBlur stdDeviation="2.8" />
+          </filter>
+          <clipPath id="gmCapSnowClip">
+            <path d={pillSnowPath} />
+          </clipPath>
+        </defs>
+        <path d={pillSnowPath} fill="url(#gmCapSnowGrad)" />
+        <g clipPath="url(#gmCapSnowClip)">
+          <path
+            d={pillSnowPath}
+            fill="none"
+            stroke="#9AB5CC"
+            strokeWidth="5.5"
+            opacity="0.52"
+            filter="url(#gmCapBlurRim)"
+          />
+          <path
+            d="M 28,9 C 90,7 140,10 195,8 C 250,6 292,10 332,9"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="5.5"
+            strokeLinecap="round"
+            opacity="0.95"
+            filter="url(#gmCapBlurSoft)"
+          />
+          <ellipse cx="71" cy="23" rx="4.5" ry="6" fill="url(#gmCapBulbGlow)" />
+          <ellipse cx="174" cy="26" rx="5" ry="7" fill="url(#gmCapBulbGlow)" />
+          <ellipse cx="316" cy="25" rx="4.5" ry="6.5" fill="url(#gmCapBulbGlow)" />
+        </g>
+      </svg>
+      {[
+        { left: "19.5%", delay: "0.2s", dur: "3.2s" },
+        { left: "48.2%", delay: "1.1s", dur: "3.6s" },
+        { left: "87.5%", delay: "0.6s", dur: "3.4s" },
+      ].map((drop, idx) => (
+        <span
+          key={idx}
+          className="absolute top-6 sm:top-7 w-1 h-1.5 rounded-full bg-gradient-to-b from-white to-sky-200 shadow-[0_0_5px_rgba(255,255,255,0.75)]"
+          style={{
+            left: drop.left,
+            animation: `gyMeltDrop ${drop.dur} ease-in infinite`,
+            animationDelay: drop.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
 function splitCombinedPhoneNumbers(rawVal) {
   if (!rawVal) return [];
@@ -719,78 +800,126 @@ export default function GroupManagement() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#212122] py-12 px-4 sm:py-20 sm:px-6 overflow-x-hidden relative">
+    <div className="min-h-screen w-full bg-transparent py-12 px-4 sm:py-20 sm:px-6 overflow-x-hidden relative">
       <style>{`
         @keyframes gyFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-14px); } }
+        @keyframes gyBaubleSway {
+          0%, 100% { transform: rotate(-5deg); }
+          50% { transform: rotate(5deg); }
+        }
       `}</style>
+
+      <style>{`
+        @keyframes gySnowDriftScraper { 
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+          20% { opacity: 0.8; }
+          80% { opacity: 0.8; }
+          100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes gyMeltDrop {
+          0% { transform: translateY(0) scale(0.8); opacity: 0; }
+          20% { opacity: 0.9; transform: translateY(3px) scale(1); }
+          80% { opacity: 0.55; }
+          100% { transform: translateY(24px) scale(0.65); opacity: 0; }
+        }
+      `}</style>
+
+      {/* Falling Snowflakes */}
+      {[
+        { left: '6%', dur: '9s', delay: '0s', size: 'text-sm' },
+        { left: '18%', dur: '12s', delay: '2s', size: 'text-xs' },
+        { left: '32%', dur: '8s', delay: '4s', size: 'text-base' },
+        { left: '50%', dur: '10s', delay: '1s', size: 'text-xs' },
+        { left: '68%', dur: '11s', delay: '3s', size: 'text-sm' },
+        { left: '84%', dur: '9s', delay: '5s', size: 'text-base' },
+        { left: '94%', dur: '13s', delay: '2s', size: 'text-xs' },
+      ].map((s, i) => (
+        <div
+          key={i}
+          className={`fixed top-[-20px] pointer-events-none select-none text-white/40 ${s.size} z-10`}
+          style={{
+            left: s.left,
+            animation: `gySnowDriftScraper ${s.dur} linear infinite`,
+            animationDelay: s.delay
+          }}
+        >
+          ❄
+        </div>
+      ))}
 
       <div className="absolute top-0 left-4 sm:left-20 w-40 h-40 sm:w-72 sm:h-72 bg-[#25D366] rounded-full mix-blend-screen filter blur-3xl opacity-[0.12]" style={{ animation: "gyFloat 9s ease-in-out infinite" }}></div>
       <div className="absolute bottom-20 right-4 sm:right-20 w-48 h-48 sm:w-96 sm:h-96 bg-[#128C7E] rounded-full mix-blend-screen filter blur-3xl opacity-[0.16]" style={{ animation: "gyFloat 11s ease-in-out infinite", animationDelay: "2s" }}></div>
 
-      <div className="max-w-5xl mx-auto relative" style={{ fontFamily: "'Inter', sans-serif" }}>
+      <div className="max-w-5xl mx-auto relative z-10" style={{ fontFamily: "'Inter', sans-serif" }}>
         <div className="text-center mb-10 relative">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[100px] bg-[#25D366]/20 blur-[80px] rounded-full pointer-events-none"></div>
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#25D366]/20 to-[#128C7E]/20 border border-[#25D366]/30 text-[#25D366] text-xs font-black uppercase tracking-widest mb-4 shadow-[0_0_15px_rgba(37,211,102,0.2)] animate-pulse">
-            <FiUsers size={14} className="animate-bounce" /> WhatsApp Data Hub
-          </div>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-3 sm:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[#25D366] via-emerald-200 to-[#128C7E] drop-shadow-[0_0_25px_rgba(37,211,102,0.3)]">
-            Group & Contact Management
+            <ChristmasHeroHat
+              hatSrc="/social-extractor-santa-hat.png"
+              hatStyle={{ transform: "translateX(-58%) rotate(-48deg)" }}
+              hatClassName="pointer-events-none select-none absolute bottom-[calc(100%-17px)] sm:bottom-[calc(100%-20px)] md:bottom-[calc(100%-23px)] left-1/2 w-9 sm:w-11 md:w-[52px] max-w-none h-auto drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] z-20"
+            >
+              <span className="bg-gradient-to-r from-[#25D366] to-[#45de80] bg-clip-text text-transparent">G</span>
+            </ChristmasHeroHat>roup & Contact Management
           </h1>
           <p className="text-white/60 mt-2 text-xs sm:text-base md:text-lg font-medium max-w-2xl mx-auto leading-relaxed px-2">
             Instantly view, search, and <span className="text-[#25D366]">export your connected WhatsApp groups</span> and individual contacts with a single click.
           </p>
         </div>
 
-        {/* Tab Switcher: Groups & Contacts */}
-        <div className="flex items-center justify-center gap-2.5 sm:gap-3 mb-6 sm:mb-8">
-          <button
-            onClick={() => {
-              setActiveTab("groups");
-              setError("");
-              setSuccessMsg("");
-            }}
-            className={`flex items-center gap-2 sm:gap-2.5 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-300 ${
-              activeTab === "groups"
-                ? "bg-[#25D366] text-black shadow-[0_4px_20px_rgba(37,211,102,0.35)] scale-105"
-                : "bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white border border-white/10"
-            }`}
-          >
-            <FiUsers size={16} className="shrink-0" />
-            <span>Groups</span>
-            {connected && groups.length > 0 && (
-              <span className={`px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold ${
-                activeTab === "groups" ? "bg-black/20 text-black" : "bg-white/10 text-white/80"
-              }`}>
-                {groups.length}
-              </span>
-            )}
-          </button>
+        {/* Plan 1: Unified Frosted Winter Capsule Switcher */}
+        <div className="flex items-center justify-center mt-2 mb-6 sm:mb-8 select-none">
+          <div className="relative inline-flex items-center p-1.5 pt-2.5 sm:pt-3 rounded-full bg-[#0b1712]/90 border border-emerald-500/30 shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-2xl overflow-visible">
+            <CapsuleMeltingSnowCap />
+            <button
+              onClick={() => {
+                setActiveTab("groups");
+                setError("");
+                setSuccessMsg("");
+              }}
+              className={`flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer ${
+                activeTab === "groups"
+                  ? "bg-gradient-to-r from-[#25D366] to-[#128C7E] text-black shadow-[0_0_20px_rgba(37,211,102,0.4)]"
+                  : "text-white/60 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <FiUsers size={16} className="shrink-0" />
+              <span>Groups</span>
+              {connected && groups.length > 0 && (
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                  activeTab === "groups" ? "bg-black/25 text-black" : "bg-white/10 text-white/70"
+                }`}>
+                  {groups.length}
+                </span>
+              )}
+            </button>
 
-          <button
-            onClick={() => {
-              setActiveTab("contacts");
-              setError("");
-              setSuccessMsg("");
-              if (contacts.length === 0 && connected) {
-                fetchContacts();
-              }
-            }}
-            className={`flex items-center gap-2 sm:gap-2.5 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-300 ${
-              activeTab === "contacts"
-                ? "bg-[#25D366] text-black shadow-[0_4px_20px_rgba(37,211,102,0.35)] scale-105"
-                : "bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white border border-white/10"
-            }`}
-          >
-            <FiUser size={16} className="shrink-0" />
-            <span>Contacts</span>
-            {connected && contacts.length > 0 && (
-              <span className={`px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold ${
-                activeTab === "contacts" ? "bg-black/20 text-black" : "bg-white/10 text-white/80"
-              }`}>
-                {contacts.length}
-              </span>
-            )}
-          </button>
+            <button
+              onClick={() => {
+                setActiveTab("contacts");
+                setError("");
+                setSuccessMsg("");
+                if (contacts.length === 0 && connected) {
+                  fetchContacts();
+                }
+              }}
+              className={`flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer ${
+                activeTab === "contacts"
+                  ? "bg-gradient-to-r from-[#25D366] to-[#128C7E] text-black shadow-[0_0_20px_rgba(37,211,102,0.4)]"
+                  : "text-white/60 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <FiUser size={16} className="shrink-0" />
+              <span>Contacts</span>
+              {connected && contacts.length > 0 && (
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                  activeTab === "contacts" ? "bg-black/25 text-black" : "bg-white/10 text-white/70"
+                }`}>
+                  {contacts.length}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
         {checkingStatus ? (
@@ -816,7 +945,8 @@ export default function GroupManagement() {
         ) : (
           <>
             {/* Toolbar */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6 sm:mb-8 bg-white/[0.02] p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-white/10 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.2)]">
+            <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6 sm:mb-8 bg-[#0d1a14]/90 p-3.5 pt-9 sm:p-4 sm:pt-10 rounded-2xl sm:rounded-3xl border border-emerald-500/25 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.4)] overflow-visible">
+              <CardMeltingSnowCap idPrefix="gmToolbar" />
               <div className="relative flex-1 min-w-0">
                 <FiSearch className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-[#25D366] text-base sm:text-lg pointer-events-none" />
                 <input
@@ -889,8 +1019,17 @@ export default function GroupManagement() {
 
             {/* TAB 1: GROUPS LIST */}
             {activeTab === "groups" && (
-              <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.3)]">
-                <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-white/[0.02]">
+              <div className="relative bg-[#0d1a14]/90 border border-emerald-500/25 rounded-2xl overflow-visible shadow-[0_12px_36px_rgba(0,0,0,0.4)] backdrop-blur-xl">
+                <CardMeltingSnowCap idPrefix="gmGroups" />
+                {/* North Pole Polar Wax Seal Stamp */}
+                <div className="absolute -top-1 -right-1 z-30 pointer-events-none select-none rotate-6">
+                  <div className="relative w-10 h-10 rounded-full p-[2px] bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-[0_4px_14px_rgba(245,158,11,0.4)] border border-amber-200/60 overflow-hidden">
+                    <img src="/reindeer.jpg" alt="Christmas Stamp" className="w-full h-full rounded-full object-cover" />
+                    <div className="absolute inset-0 rounded-full border border-dashed border-amber-100/90 pointer-events-none" />
+                  </div>
+                </div>
+                <div className="rounded-2xl overflow-hidden">
+                <div className="flex items-center justify-between px-5 py-3.5 pt-8 sm:pt-9 border-b border-white/10 bg-white/[0.02]">
                   <label className="flex items-center gap-2 text-xs text-white/60 font-semibold uppercase tracking-wide cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -947,13 +1086,23 @@ export default function GroupManagement() {
                     ))}
                   </ul>
                 )}
+                </div>
               </div>
             )}
 
             {/* TAB 2: CONTACTS LIST */}
             {activeTab === "contacts" && (
-              <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.3)]">
-                <div className="flex items-center justify-between px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-white/10 bg-white/[0.02]">
+              <div className="relative bg-[#0d1a14]/90 border border-emerald-500/25 rounded-2xl overflow-visible shadow-[0_12px_36px_rgba(0,0,0,0.4)] backdrop-blur-xl">
+                <CardMeltingSnowCap idPrefix="gmContacts" />
+                {/* North Pole Polar Wax Seal Stamp */}
+                <div className="absolute -top-1 -right-1 z-30 pointer-events-none select-none -rotate-6">
+                  <div className="relative w-10 h-10 rounded-full p-[2px] bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-[0_4px_14px_rgba(245,158,11,0.4)] border border-amber-200/60 overflow-hidden">
+                    <img src="/snowman.jpg" alt="Christmas Stamp" className="w-full h-full rounded-full object-cover" />
+                    <div className="absolute inset-0 rounded-full border border-dashed border-amber-100/90 pointer-events-none" />
+                  </div>
+                </div>
+                <div className="rounded-2xl overflow-hidden">
+                <div className="flex items-center justify-between px-3.5 sm:px-5 py-3 sm:py-3.5 pt-8 sm:pt-9 border-b border-white/10 bg-white/[0.02]">
                   <label className="flex items-center gap-2 text-xs text-white/60 font-semibold uppercase tracking-wide cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -1032,6 +1181,7 @@ export default function GroupManagement() {
                     ))}
                   </ul>
                 )}
+                </div>
               </div>
             )}
         {/* Google / Phone Contacts Sync Modal */}
@@ -1099,6 +1249,8 @@ export default function GroupManagement() {
           </>
         )}
       </div>
+      {/* Christmas 3D Dancing Santa in Bottom Corner */}
+      <ChristmasCornerSanta />
     </div>
   );
 }

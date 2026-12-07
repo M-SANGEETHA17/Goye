@@ -4,6 +4,7 @@ import {
   FaUser, FaEnvelope, FaLock, FaBuilding, FaTag, FaPhone, 
   FaMapMarkerAlt, FaEye, FaEyeSlash, FaUserPlus, FaArrowRight, FaSpinner 
 } from "react-icons/fa";
+import { AuthCornerWelcomeBadges } from "../User-Component/ChristmasSideStickers";
 
 const API_BASE_URL = (process.env.REACT_APP_API_URL || "https://goyeorg-mije.onrender.com").replace(/\/+$/, "");
 
@@ -119,7 +120,17 @@ export default function FreeUserRegister() {
       }}
     >
       {/* Background Ambient Glow */}
+            <style>{`
+        @keyframes gySnowDrift {
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+          20% { opacity: 0.8; }
+          80% { opacity: 0.8; }
+          100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+      `}</style>
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[32rem] bg-[#25D366]/10 rounded-full blur-3xl pointer-events-none" />
+
+      <AuthCornerWelcomeBadges wideCard />
 
       {/* Main Glassmorphic Registration Card */}
       <div className="w-full max-w-2xl bg-[#0B140E]/95 border border-[#25D366]/30 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(37,211,102,0.15)] p-7 sm:p-10 backdrop-blur-2xl relative z-10 animate-fade-in my-6">

@@ -5,6 +5,7 @@ import { FaRobot, FaArrowRight, FaCrown, FaCheckCircle, FaLock } from "react-ico
 import GoyeAiChatbot from "./GoyeAiChatbot";
 import NotificationBell from "./NotificationBell";
 import { useNotifications } from "../context/NotificationContext";
+import ChristmasNavbarDeco, { SantaHat } from "./ChristmasNavbarDeco";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -836,6 +837,9 @@ export default function Navbar() {
           WebkitBackdropFilter: "blur(14px)",
         }}
       >
+        {/* Christmas Theme Decoration - Serial Lights & Swinging Santa */}
+        <ChristmasNavbarDeco />
+
         <div className="max-w-[1550px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Logo */}
           <div
@@ -844,11 +848,14 @@ export default function Navbar() {
             }`}
             onClick={handleHomeClick}
           >
-            <img
-              src="/Goye.png"
-              alt="Goye Logo"
-              className="w-11 h-11 sm:w-12 sm:h-12 object-contain transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 drop-shadow-lg"
-            />
+            <div className="relative">
+              <SantaHat />
+              <img
+                src="/Goye.png"
+                alt="Goye Logo"
+                className="w-11 h-11 sm:w-12 sm:h-12 object-contain transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 drop-shadow-lg"
+              />
+            </div>
             <span
               className="bg-clip-text text-transparent transition-opacity duration-300"
               style={{
@@ -1995,7 +2002,7 @@ export default function Navbar() {
             <button
               onClick={() => setBotOpen(!botOpen)}
               type="button"
-              className="relative w-14 h-14 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-[2px] sm:p-[2.5px] bg-gradient-to-tr from-[#25D366] via-[#34E38A] to-[#128C7E] shadow-[0_8px_25px_rgba(0,0,0,0.8),0_0_18px_rgba(37,211,102,0.35)] sm:shadow-[0_12px_36px_rgba(0,0,0,0.8),0_0_28px_rgba(37,211,102,0.35)] hover:shadow-[0_16px_45px_rgba(0,0,0,0.9),0_0_42px_rgba(37,211,102,0.6)] hover:scale-105 active:scale-95 transition-all duration-300 ease-out cursor-pointer flex items-center justify-center overflow-hidden group/btn pointer-events-auto"
+              className="relative w-14 h-14 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full p-[2px] sm:p-[2.5px] bg-gradient-to-tr from-[#25D366] via-[#34E38A] to-[#128C7E] shadow-[0_8px_25px_rgba(0,0,0,0.8),0_0_18px_rgba(37,211,102,0.35)] sm:shadow-[0_12px_36px_rgba(0,0,0,0.8),0_0_28px_rgba(37,211,102,0.35)] hover:shadow-[0_16px_45px_rgba(0,0,0,0.9),0_0_42px_rgba(37,211,102,0.6)] hover:scale-105 active:scale-95 transition-all duration-300 ease-out cursor-pointer flex items-center justify-center overflow-visible group/btn pointer-events-auto"
               aria-label="Toggle Goye AI Assistant"
             >
               {botOpen ? (
@@ -2003,15 +2010,16 @@ export default function Navbar() {
                   <FiX className="text-xl sm:text-3xl md:text-4xl text-white transition-transform duration-300 rotate-0 group-hover/btn:rotate-90" />
                 </div>
               ) : (
-                <div className="relative w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-gradient-to-b from-[#14231E] via-[#0E1714] to-[#080D0B] border border-black/40">
+                <div className="relative w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-[#040705] border border-black/40">
                   <img
-                    src="/bot.gif"
+                    src="/chatbot-chirstmas.png"
                     alt="Goye AI Assistant"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                       if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
                     }}
-                    className="w-full h-full object-cover scale-[1.38] translate-y-1.5 select-none pointer-events-none transition-transform duration-300 group-hover/btn:scale-[1.45]"
+                    className="w-full h-full object-cover scale-[1.16] translate-y-1 select-none pointer-events-none transition-transform duration-300 group-hover/btn:scale-[1.22]"
                   />
                   <FaRobot style={{ display: 'none' }} className="text-[#25D366] text-4xl" />
                 </div>

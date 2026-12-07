@@ -154,15 +154,22 @@ export default function SubscriptionRequests() {
 
   useEffect(() => {
     fetchRequests(false);
-    const interval = setInterval(() => fetchRequests(false), 15000);
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchRequests(false);
+    }, 45000);
     const handleFocus = () => fetchRequests(false);
     const handleSync = () => fetchRequests(false);
+    const handleVisibility = () => {
+      if (!document.hidden) fetchRequests(false);
+    };
     window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("storage", handleSync);
     window.addEventListener("gy:subscription-request-created", handleSync);
     return () => {
       clearInterval(interval);
       window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("storage", handleSync);
       window.removeEventListener("gy:subscription-request-created", handleSync);
     };

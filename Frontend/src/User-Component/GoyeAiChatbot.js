@@ -26,19 +26,24 @@ export default function GoyeAiChatbot({ isOpen, onClose }) {
 
   // Comprehensive Suggestions: Covering Pre-login fundamental doubts + In-app features
   const suggestions = [
+    { label: 'Christmas Plans', icon: <span className="text-xs">🎁</span>, prompt: 'What are the Christmas & Holiday subscription plans and credits?' },
     { label: 'Two Logins Guide', icon: <FaUsers className="text-[#25D366]" />, prompt: 'Why are there two logins? Which login should I choose (Normal vs Free User)?' },
     { label: 'Subscription Plans', icon: <FaTags className="text-[#25D366]" />, prompt: 'What are the subscription plans, pricing, and credits?' },
     { label: 'Free User Access', icon: <FaCoins className="text-[#25D366]" />, prompt: 'What is Free User Login and what features can I test?' },
     { label: 'Platform Features', icon: <FaBolt className="text-[#25D366]" />, prompt: 'What features are available in Goye (Bulk Sender, Scraper, Extractor)?' },
     { label: 'Connect WhatsApp', icon: <FaWhatsapp className="text-[#25D366]" />, prompt: 'How do I connect my WhatsApp account to Goye?' },
     { label: 'Social Leads', icon: <FaSearch className="text-[#25D366]" />, prompt: 'How does Social Leads extraction work?' },
-    { label: 'Bulk Messaging', icon: <FaBolt className="text-[#25D366]" />, prompt: 'How does bulk messaging work and how to upload contacts?' },
-    { label: 'Credits System', icon: <FaCoins className="text-[#25D366]" />, prompt: 'How do daily free credits work in Goye?' }
+    { label: 'Bulk Messaging', icon: <FaBolt className="text-[#25D366]" />, prompt: 'How does bulk messaging work and how to upload contacts?' }
   ];
 
   // AI Knowledge Engine
   const getAiResponse = async (userPrompt) => {
     const p = userPrompt.toLowerCase();
+
+    // 0. Christmas & Holiday Special
+    if (p.includes('christmas') || p.includes('holiday') || p.includes('xmas') || p.includes('offer')) {
+      return "🎅🎄 **Merry Christmas from Goye!**\n\nCelebrate this holiday season and boost your business with **99,999 Broadcast Marketing Credits**!\n\n🎁 **Festive Highlights**:\n• **1 Month Unlimited Plan**: ₹799 (Full 99,999 credits for festival greeting blasts!)\n• **100% Free Trial**: Test immediately with Free User Login\n• **Anti-Ban Smart Delay**: Safeguards your WhatsApp number\n• **Multi-media Support**: Send festive greeting images, docs, audio voice notes & videos!\n\n👉 Need assistance activating your plan? Chat with Admin directly on WhatsApp: **+91 99430 42369**!";
+    }
 
     // 1. Two Logins Clarification
     if (p.includes('two login') || p.includes('2 login') || p.includes('which login') || (p.includes('login') && (p.includes('normal') || p.includes('free') || p.includes('diff') || p.includes('choose') || p.includes('both')))) {
@@ -145,7 +150,7 @@ export default function GoyeAiChatbot({ isOpen, onClose }) {
         fontFamily: "'Inter', sans-serif"
       }}
     >
-      {/* Scrollbar-hide utility style */}
+      {/* Scrollbar-hide and Christmas Keyframes */}
       <style>{`
         .gy-no-scrollbar::-webkit-scrollbar {
           display: none !important;
@@ -154,6 +159,24 @@ export default function GoyeAiChatbot({ isOpen, onClose }) {
           -ms-overflow-style: none !important;
           scrollbar-width: none !important;
         }
+
+        /* Christmas Chatbot Animations */
+        @keyframes gyChatSnow {
+          0% { transform: translateY(-10px); }
+          100% { transform: translateY(480px); }
+        }
+        @keyframes gyChatSnowSway {
+          0%, 100% { margin-left: -5px; }
+          50% { margin-left: 5px; }
+        }
+        @keyframes gyHatBob {
+          0%, 100% { transform: translateY(0) rotate(-10deg); }
+          50% { transform: translateY(-3.5px) rotate(-6deg); }
+        }
+        @keyframes gyDecoFloat {
+          0%, 100% { transform: translateY(0) scale(1); opacity: 0.85; }
+          50% { transform: translateY(-4px) scale(1.15); opacity: 1; }
+        }
       `}</style>
 
       {/* ================= TOP HEADER ================= */}
@@ -161,24 +184,31 @@ export default function GoyeAiChatbot({ isOpen, onClose }) {
         className="bg-[#161B22] border-b border-white/[0.08] px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between shrink-0 relative z-[100] shadow-md select-none"
         style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
       >
+
         <div className="flex items-center gap-2.5 sm:gap-3 pr-2 min-w-0 flex-1">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#25D366]/10 border border-[#25D366]/20 flex items-center justify-center text-[#25D366] shrink-0 overflow-hidden p-1">
-            <img
-              src="/bot.gif"
-              alt="Goye AI"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-                if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
-              }}
-              className="w-full h-full object-contain select-none pointer-events-none"
-            />
-            <FaRobot style={{ display: 'none' }} className="text-base sm:text-lg" />
+          <div className="relative">
+            {/* Subtle Green Glowing Border on Header Avatar */}
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#040705] border border-[#25D366] shadow-[0_0_8px_rgba(37,211,102,0.35)] flex items-center justify-center text-[#25D366] shrink-0 overflow-hidden">
+              <img
+                src="/chatbot-chirstmas.png"
+                alt="Goye AI"
+                decoding="async"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
+                }}
+                className="w-full h-full object-cover select-none pointer-events-none"
+              />
+              <FaRobot style={{ display: 'none' }} className="text-base sm:text-lg" />
+            </div>
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-xs sm:text-sm font-bold text-white leading-tight truncate">AI Assistant</h3>
+            <h3 className="text-xs sm:text-sm font-bold text-white leading-tight truncate flex items-center gap-1.5">
+              Goye AI <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-red-600 text-white font-extrabold tracking-wide">XMAS 🎄</span>
+            </h3>
             <p className="text-[10px] sm:text-[11px] text-[#25D366] font-medium truncate flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-[#25D366] animate-pulse"></span>
-              Always Online • Ready to Help
+              Holiday Edition • Always Online
             </p>
           </div>
         </div>
@@ -198,24 +228,80 @@ export default function GoyeAiChatbot({ isOpen, onClose }) {
 
       {/* ================= CHAT AREA ================= */}
       <div ref={chatAreaRef} className="flex-1 overflow-y-auto min-h-0 p-3 sm:p-4 space-y-3 sm:space-y-4 bg-[#0D1117] gy-no-scrollbar overflow-x-hidden relative z-10">
+        {/* Smooth Falling Snow Animation in Chatbot Background */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 select-none">
+          {Array.from({ length: 14 }).map((_, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full bg-white"
+              style={{
+                top: '-8px',
+                left: `${(i * 7.1 + 2).toFixed(1)}%`,
+                width: `${(i % 3) + 2}px`,
+                height: `${(i % 3) + 2}px`,
+                opacity: 0.35 + (i % 4) * 0.1,
+                boxShadow: '0 0 4px rgba(255,255,255,0.7)',
+                animation: `gyChatSnow ${5 + (i % 4) * 1.5}s linear infinite, gyChatSnowSway ${2 + (i % 3)}s ease-in-out infinite`,
+                animationDelay: `${(i * 0.5).toFixed(1)}s`,
+              }}
+            />
+          ))}
+        </div>
+
         {messages.length === 0 ? (
           /* ================= WELCOME SCREEN ================= */
-          <div className="flex flex-col items-center justify-start text-center p-1 sm:p-2 w-full pt-1 pb-2">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-[#1b2733] to-[#0e1620] border-2 border-[#25D366]/40 flex items-center justify-center text-[#25D366] mb-2 sm:mb-3 shadow-[0_8px_30px_rgba(0,0,0,0.6),0_0_20px_rgba(37,211,102,0.25)] shrink-0 overflow-hidden p-1">
-              <img
-                src="/bot.gif"
-                alt="Goye AI"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
-                }}
-                className="w-full h-full object-contain select-none pointer-events-none drop-shadow"
-              />
-              <FaRobot style={{ display: 'none' }} className="text-3xl sm:text-4xl text-[#25D366]" />
+          <div className="flex flex-col items-center justify-start text-center p-1 sm:p-2 w-full pt-1 pb-2 relative z-10">
+            <div className="relative mb-2 sm:mb-3">
+              {/* Sparkling Christmas Decorations around Avatar: Snowflakes, Stars, Bells & Sparkles */}
+              <span 
+                className="absolute -top-1 -right-2 text-xs text-cyan-200 pointer-events-none select-none z-20 drop-shadow-[0_0_6px_rgba(200,240,255,0.9)]"
+                style={{ animation: 'gyDecoFloat 2.6s ease-in-out infinite 0.2s' }}
+                title="Snowflake"
+              >
+                ❄️
+              </span>
+              <span 
+                className="absolute top-4 -left-4 text-xs text-amber-300 pointer-events-none select-none z-20 drop-shadow-[0_0_6px_rgba(252,211,77,0.9)]"
+                style={{ animation: 'gyDecoFloat 2.8s ease-in-out infinite 0.8s' }}
+                title="Sparkle"
+              >
+                ✨
+              </span>
+              <span 
+                className="absolute -bottom-1 -left-2 text-xs pointer-events-none select-none z-20 drop-shadow-[0_0_6px_rgba(250,204,21,0.9)]"
+                style={{ animation: 'gyDecoFloat 3.2s ease-in-out infinite 0.5s' }}
+                title="Jingle Bell"
+              >
+                🔔
+              </span>
+              <span 
+                className="absolute -bottom-1 -right-1.5 text-xs text-yellow-300 pointer-events-none select-none z-20 drop-shadow-[0_0_6px_rgba(253,224,71,0.9)]"
+                style={{ animation: 'gyDecoFloat 3s ease-in-out infinite 0.3s' }}
+                title="Star"
+              >
+                ⭐
+              </span>
+
+              {/* Existing Avatar with Subtle Green Glowing Circular Border */}
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#040705] border-2 border-[#25D366] shadow-[0_0_22px_rgba(37,211,102,0.45),inset_0_0_10px_rgba(37,211,102,0.25)] flex items-center justify-center text-[#25D366] shrink-0 overflow-hidden">
+                <img
+                  src="/chatbot-chirstmas.png"
+                  alt="Goye AI"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'block';
+                  }}
+                  className="w-full h-full object-cover select-none pointer-events-none drop-shadow"
+                />
+                <FaRobot style={{ display: 'none' }} className="text-3xl sm:text-4xl text-[#25D366]" />
+              </div>
             </div>
-            <h2 className="text-sm sm:text-base font-extrabold text-white mb-0.5 sm:mb-1">Hi, I'm Goye AI 👋</h2>
+            <h2 className="text-sm sm:text-base font-extrabold text-white mb-0.5 sm:mb-1 flex items-center gap-1.5">
+              Hi, I'm Goye AI 🎅✨
+            </h2>
             <p className="text-[11px] sm:text-xs text-[#9AA4AF] max-w-[290px] mb-2.5 sm:mb-3.5 leading-relaxed">
-              Ask me about our logins, subscription plans, free trials, or WhatsApp broadcast features.
+              Merry Christmas! 🎄 Ask me about holiday plans, 99,999 credits, or WhatsApp broadcast features.
             </p>
 
             {/* Suggestion Cards */}

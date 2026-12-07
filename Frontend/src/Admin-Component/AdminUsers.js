@@ -81,7 +81,9 @@ export default function AdminUsers() {
 
   useEffect(() => {
     fetchUsers(false);
-    const intervalId = setInterval(() => fetchUsers(false), 60000);
+    const intervalId = setInterval(() => {
+      if (!document.hidden) fetchUsers(false);
+    }, 60000);
     return () => clearInterval(intervalId);
   }, []);
 
