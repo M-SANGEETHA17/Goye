@@ -6,7 +6,7 @@ const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 const { Server } = require('socket.io'); // Socket.io
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, isJidGroup, isJidStatusBroadcast, isJidNewsletter, ALL_WA_PATCH_NAMES } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, isJidGroup, isJidStatusBroadcast, isJidNewsletter, ALL_WA_PATCH_NAMES, Browsers, makeCacheableSignalKeyStore } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const XLSX = require('xlsx'); 
 require('dotenv').config();
@@ -32,7 +32,7 @@ const allowedOrigins = [
   "https://goyeorg.lcind.space",
   "http://localhost:3000",
   "http://localhost:5000",
-  "https://goyeorg-mije.onrender.com"
+  "https://goye-2hgo.onrender.com"
 ];
 
 // Universal CORS setup for Socket.io
@@ -109,7 +109,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // Render Keep-Alive: Ping every 13 minutes to prevent free instance spin-down
-const RENDER_EXTERNAL_URL = process.env.RENDER_EXTERNAL_URL || "https://goyeorg-mije.onrender.com";
+const RENDER_EXTERNAL_URL = process.env.RENDER_EXTERNAL_URL || "https://goye-2hgo.onrender.com";
 setInterval(() => {
   try {
     const https = require('https');
@@ -327,6 +327,25 @@ function withTimeout(promise, ms, label) {
             setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
         ),
     ]);
+}
+
+/**
+ * Resolves the canonical WhatsApp JID via onWhatsApp() to avoid bad-request errors on LID/multi-device accounts.
+ */
+async function resolveWhatsAppTarget(whatsappClient, formattedNumber, label = "") {
+    let existsOnWA = true;
+    let targetJid = formattedNumber;
+    try {
+        const checkNumber = await whatsappClient.onWhatsApp(formattedNumber);
+        if (!checkNumber || checkNumber.length === 0 || !checkNumber[0]?.exists) {
+            existsOnWA = false;
+        } else if (checkNumber[0]?.jid) {
+            targetJid = checkNumber[0].jid;
+        }
+    } catch (checkErr) {
+        console.warn(`[onWhatsApp] Warning for ${label}:`, checkErr.message);
+    }
+    return { existsOnWA, targetJid };
 }
 
 async function fetchGroupsWithRetry(client, { attempts = 2, delayMs = 1000, timeoutMs = 8000 } = {}) {
@@ -602,18 +621,28 @@ async function startWhatsAppForUser(email) {
             await loadContactsFromDisk(email, folderName, savedPhone);
         }
 
-        const { version } = await fetchLatestBaileysVersion();
+        let version;
+        try {
+            const latest = await fetchLatestBaileysVersion();
+            version = latest?.version;
+        } catch (vErr) {
+            console.warn("⚠️ fetchLatestBaileysVersion fallback:", vErr.message);
+        }
 
+        const waLogger = pino({ level: "error" });
         const messageStore = userClients[email].messageStore || {};
         userClients[email].messageStore = messageStore;
 
         const client = makeWASocket({
-            version,
-            auth: state,
+            ...(version ? { version } : {}),
+            auth: {
+                creds: state.creds,
+                keys: makeCacheableSignalKeyStore(state.keys, waLogger)
+            },
             msgRetryCounterCache,
             printQRInTerminal: false,
-            logger: pino({ level: "error" }),
-            browser: ["Goye", "Chrome", "1.0.0"],
+            logger: waLogger,
+            browser: Browsers.ubuntu("Chrome"),
             syncFullHistory: true,
             markOnlineOnConnect: true,
             retryRequestDelayMs: 250,
@@ -1183,15 +1212,7 @@ io.on("connection", (socket) => {
                 socket.emit("bulk_progress_update", { status: "sending", number: num });
                 
                 try {
-                    let existsOnWA = true;
-                    try {
-                        const checkNumber = await whatsappClient.onWhatsApp(formattedNumber);
-                        if (!checkNumber || checkNumber.length === 0 || !checkNumber[0]?.exists) {
-                            existsOnWA = false;
-                        }
-                    } catch (checkErr) {
-                        console.warn(`[onWhatsApp] Warning for ${num}:`, checkErr.message);
-                    }
+                    const { existsOnWA, targetJid } = await resolveWhatsAppTarget(whatsappClient, formattedNumber, num);
 
                     if (!existsOnWA) {
                         console.error(`❌ Number ${num} is not registered on WhatsApp`);
@@ -1203,8 +1224,8 @@ io.on("connection", (socket) => {
 
                     // Pre-handshake Signal encryption session to eliminate "Waiting for this message"
                     try {
-                        await whatsappClient.presenceSubscribe(formattedNumber);
-                        await whatsappClient.sendPresenceUpdate('composing', formattedNumber);
+                        await whatsappClient.presenceSubscribe(targetJid);
+                        await whatsappClient.sendPresenceUpdate('composing', targetJid);
                         await new Promise(resolve => setTimeout(resolve, 800));
                     } catch (pErr) {
                         console.warn(`[Handshake] Presence notice for ${num}:`, pErr.message);
@@ -1259,7 +1280,7 @@ io.on("connection", (socket) => {
                                     fileName: item.filename || 'document.pdf' 
                                 };
                             }
-                            const sentResult = await whatsappClient.sendMessage(formattedNumber, mediaMessage);
+                            const sentResult = await whatsappClient.sendMessage(targetJid, mediaMessage);
                             if (sentResult && sentResult.key && sentResult.key.id && userClient && userClient.messageStore) {
                                 userClient.messageStore[sentResult.key.id] = sentResult.message;
                             }
@@ -1270,12 +1291,16 @@ io.on("connection", (socket) => {
                             }
                         }
                     } else {
-                        const sentResult = await whatsappClient.sendMessage(formattedNumber, { text: text || '' });
+                        const cleanText = String(text || '').trim();
+                        if (!cleanText) {
+                            throw new Error("Message text is empty");
+                        }
+                        const sentResult = await whatsappClient.sendMessage(targetJid, { text: cleanText });
                         if (sentResult && sentResult.key && sentResult.key.id && userClient && userClient.messageStore) {
                             userClient.messageStore[sentResult.key.id] = sentResult.message;
                         }
                     }
-                    try { await whatsappClient.sendPresenceUpdate('paused', formattedNumber); } catch (e) {}
+                    try { await whatsappClient.sendPresenceUpdate('paused', targetJid); } catch (e) {}
                     console.log(`✅ Message sent to ${num}`);
                     try {
                         await MessageHistory.create({
@@ -1687,8 +1712,8 @@ function scheduleJob(scheduleDoc) {
                 io.emit("bulk_progress_update", { status: "sending", number: num });
  
                 try {
-                    const checkNumber = await whatsappClient.onWhatsApp(formattedNumber);
-                    if (!checkNumber || checkNumber.length === 0 || !checkNumber[0].exists) {
+                    const { existsOnWA, targetJid } = await resolveWhatsAppTarget(whatsappClient, formattedNumber, num);
+                    if (!existsOnWA) {
                         io.emit("bulk_progress_update", { status: "failed", number: num, reason: "Number is not registered on WhatsApp" });
                         failedCount++;
                         continue;
@@ -1696,8 +1721,8 @@ function scheduleJob(scheduleDoc) {
 
                     // Pre-handshake Signal encryption session
                     try {
-                        await whatsappClient.presenceSubscribe(formattedNumber);
-                        await whatsappClient.sendPresenceUpdate('composing', formattedNumber);
+                        await whatsappClient.presenceSubscribe(targetJid);
+                        await whatsappClient.sendPresenceUpdate('composing', targetJid);
                         await new Promise(resolve => setTimeout(resolve, 800));
                     } catch (pErr) {}
 
@@ -1751,7 +1776,7 @@ function scheduleJob(scheduleDoc) {
                                     fileName: item.filename || 'document.pdf' 
                                 };
                             }
-                            const sentResult = await whatsappClient.sendMessage(formattedNumber, mediaMessage);
+                            const sentResult = await whatsappClient.sendMessage(targetJid, mediaMessage);
                             if (sentResult && sentResult.key && sentResult.key.id && userClients[email] && userClients[email].messageStore) {
                                 userClients[email].messageStore[sentResult.key.id] = sentResult.message;
                             }
@@ -1762,7 +1787,11 @@ function scheduleJob(scheduleDoc) {
                             }
                         }
                     } else {
-                        const sentResult = await whatsappClient.sendMessage(formattedNumber, { text: scheduleDoc.message || '' });
+                        const cleanText = String(scheduleDoc.message || '').trim();
+                        if (!cleanText) {
+                            throw new Error("Scheduled message text is empty");
+                        }
+                        const sentResult = await whatsappClient.sendMessage(targetJid, { text: cleanText });
                         if (sentResult && sentResult.key && sentResult.key.id && userClients[email] && userClients[email].messageStore) {
                             userClients[email].messageStore[sentResult.key.id] = sentResult.message;
                         }
