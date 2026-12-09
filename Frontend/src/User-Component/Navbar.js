@@ -248,7 +248,7 @@ export default function Navbar() {
     };
 
     try {
-      const response = await fetch("https://goyeorg-mije.onrender.com/api/support", {
+      const response = await fetch("https://goye-2hgo.onrender.com/api/support", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)

@@ -6,7 +6,7 @@ import { FcGoogle } from "react-icons/fc";
 import * as XLSX from "xlsx";
 import { socket as whatsappSocket } from "./WhatsAppAuth";
 
-const API_BASE = (process.env.REACT_APP_API_URL || "https://goyeorg-mije.onrender.com").replace(/\/+$/, "");
+const API_BASE = (process.env.REACT_APP_API_URL || "https://goye-2hgo.onrender.com").replace(/\/+$/, "");
 
 function CapsuleMeltingSnowCap() {
   const pillSnowPath =
@@ -142,7 +142,8 @@ function cleanAndNormalizeContactList(list) {
             notify: c.notify || "",
             number: num,
             isBusiness: !!c.isBusiness,
-            isSavedContact: !!c.isSavedContact
+            isSavedContact: !!c.isSavedContact,
+            ...(c.isImported ? { isImported: true } : {})
           });
         }
       });
@@ -450,7 +451,8 @@ export default function GroupManagement() {
       const email = localStorage.getItem("email") || localStorage.getItem("userEmail") || localStorage.getItem("freeUserEmail") || "user";
 
       // 1. Instantly format, clean and split any joined numbers directly into UI
-      const formattedContacts = cleanAndNormalizeContactList(parsedContacts);
+      const taggedImports = parsedContacts.map((c) => ({ ...c, isSavedContact: true, isImported: true }));
+      const formattedContacts = cleanAndNormalizeContactList(taggedImports);
 
       setContacts((prev) => {
         const merged = cleanAndNormalizeContactList([...(prev || []), ...formattedContacts]);
@@ -460,9 +462,10 @@ export default function GroupManagement() {
       setSuccessMsg(`🎉 Successfully imported ${formattedContacts.length} contacts from your phone!`);
       setShowGoogleModal(false);
 
-      // 2. Persist to localStorage so contacts remain loaded even after refresh
+      // 2. Persist manually imported contacts separately so legacy polluted WhatsApp caches never mix in
       try {
-        const storageKey = `goye_imported_contacts_${email}`;
+        localStorage.removeItem(`goye_imported_contacts_${email}`);
+        const storageKey = `goye_manual_imported_contacts_${email}`;
         const existingRaw = localStorage.getItem(storageKey);
         const existingList = existingRaw ? JSON.parse(existingRaw) : [];
         const merged = cleanAndNormalizeContactList([...existingList, ...formattedContacts]);
@@ -603,28 +606,25 @@ export default function GroupManagement() {
     const handleContactsList = (data) => {
       clearContactWatchdog();
       setLoadingContacts(false);
-      const list = Array.isArray(data) ? data : data?.contacts || [];
+      const list = (Array.isArray(data) ? data : data?.contacts || []).filter((c) => c && c.isSavedContact !== false);
 
-      // Merge with locally imported phone contacts so user's 200+ contacts are never lost
+      // Merge only manually imported phone contacts; discard legacy mixed cache that contained group strangers
       const email = localStorage.getItem("email") || localStorage.getItem("userEmail") || localStorage.getItem("freeUserEmail") || "user";
-      let localList = [];
+      let manualImportedList = [];
       try {
-        const stored = localStorage.getItem(`goye_imported_contacts_${email}`);
-        if (stored) localList = JSON.parse(stored);
+        localStorage.removeItem(`goye_imported_contacts_${email}`);
+        const stored = localStorage.getItem(`goye_manual_imported_contacts_${email}`);
+        if (stored) manualImportedList = JSON.parse(stored);
       } catch (_) {}
 
       const map = new Map();
-      (localList || []).forEach((c) => { if (c.number) map.set(c.number, c); });
-      (list || []).forEach((c) => { if (c.number) map.set(c.number, c); });
+      (manualImportedList || []).forEach((c) => { if (c && c.number && c.isSavedContact !== false) map.set(c.number, c); });
+      (list || []).forEach((c) => { if (c && c.number) map.set(c.number, c); });
 
       const cleaned = cleanAndNormalizeContactList(Array.from(map.values()));
       setContacts(cleaned);
       setContactsFetched(true);
       setError("");
-
-      try {
-        localStorage.setItem(`goye_imported_contacts_${email}`, JSON.stringify(cleaned));
-      } catch (_) {}
     };
 
     const handleContactsError = (data) => {

@@ -134,7 +134,7 @@ function CreditLimitGuard({ children }) {
     }
     if (!storedEmail) return;
 
-    const apiBase = process.env.REACT_APP_API_URL || "https://goyeorg-mije.onrender.com";
+    const apiBase = process.env.REACT_APP_API_URL || "https://goye-2hgo.onrender.com";
 
     const syncLiveStatus = () => {
       // Never sync or auto-log in if user is logged out!
@@ -489,7 +489,7 @@ function CreditLimitGuard({ children }) {
       const planName = (modalPlan && planDetails[modalPlan] && planDetails[modalPlan].name) || "One Day";
       const planPrice = (modalPlan && planDetails[modalPlan] && planDetails[modalPlan].price) || "₹49";
 
-      const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://goyeorg-mije.onrender.com';
+      const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://goye-2hgo.onrender.com';
       const response = await fetch(`${apiBaseUrl}/api/subscription-requests`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2030,7 +2030,7 @@ function CreditLimitGuard({ children }) {
                           onSubmit={async (e) => {
                             e.preventDefault();
                             try {
-                              const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://goyeorg-mije.onrender.com';
+                              const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://goye-2hgo.onrender.com';
                               const response = await fetch(`${apiBaseUrl}/api/subscription-requests`, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },

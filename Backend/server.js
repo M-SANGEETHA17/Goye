@@ -6,7 +6,7 @@ const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 const { Server } = require('socket.io'); // Socket.io
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, isJidGroup, isJidStatusBroadcast, isJidNewsletter, ALL_WA_PATCH_NAMES, Browsers, makeCacheableSignalKeyStore } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, jidNormalizedUser, isJidGroup, isJidStatusBroadcast, isJidNewsletter, ALL_WA_PATCH_NAMES, makeCacheableSignalKeyStore } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const XLSX = require('xlsx'); 
 require('dotenv').config();
@@ -234,16 +234,10 @@ async function fetchAndBroadcastGroups(email, userClient, { forceRefresh = false
 
 async function fetchAndBroadcastContacts(email, userClient) {
     if (!userClient || !userClient.isWhatsAppAuthenticated || !userClient.whatsappClient) return;
-    console.log(`🔎 Fetching WhatsApp individual contacts for ${email}...`);
+    console.log(`🔎 Fetching WhatsApp saved contacts for ${email}...`);
     try {
-        try {
-            await getGroupsForUser(userClient, { forceRefresh: false });
-        } catch (err) {
-            console.warn(`[auto-contacts] Could not pre-fetch groups:`, err.message);
-        }
-        
         const contactsList = await getContactsForUser(userClient, email);
-        console.log(`📋 Contacts found for ${email}: ${contactsList.length}`);
+        console.log(`📋 Saved contacts found for ${email}: ${contactsList.length}`);
         emitToUserSockets(email, "contacts_list", { success: true, contacts: contactsList });
     } catch (err) {
         console.error(`❌ Error auto-fetching contacts for ${email}:`, err);
@@ -336,14 +330,14 @@ async function resolveWhatsAppTarget(whatsappClient, formattedNumber, label = ""
     let existsOnWA = true;
     let targetJid = formattedNumber;
     try {
-        const checkNumber = await whatsappClient.onWhatsApp(formattedNumber);
+        const checkNumber = await withTimeout(whatsappClient.onWhatsApp(formattedNumber), 3000, 'onWhatsApp');
         if (!checkNumber || checkNumber.length === 0 || !checkNumber[0]?.exists) {
             existsOnWA = false;
         } else if (checkNumber[0]?.jid) {
             targetJid = checkNumber[0].jid;
         }
     } catch (checkErr) {
-        console.warn(`[onWhatsApp] Warning for ${label}:`, checkErr.message);
+        console.warn(`[onWhatsApp] Fast bypass for ${label}:`, checkErr.message);
     }
     return { existsOnWA, targetJid };
 }
@@ -420,21 +414,115 @@ async function getGroupsForUser(userClient, { forceRefresh = false } = {}) {
     return userClient.groupsFetchInFlight;
 }
 
+const SAVED_CONTACTS_CACHE_VERSION = 3;
+
+function isValidSavedContactEntry(c, currentPhone = '') {
+    if (!c || typeof c !== 'object') return false;
+    const rawId = typeof c.id === 'string' ? c.id : '';
+    if (!rawId || rawId.includes('@g.us') || rawId.includes('@broadcast') || rawId.includes('@lid') || rawId.includes('status')) {
+        return false;
+    }
+    const rawNum = String(c.number || (rawId ? rawId.split('@')[0] : '')).replace(/\D/g, '');
+    if (!rawNum || rawNum.length < 7 || rawNum.length > 15) return false;
+    if (currentPhone && rawNum === currentPhone) return false;
+    if (c.isSavedContact !== true) return false;
+    if (c.isImported === true) return true;
+    const trimmedName = typeof c.name === 'string' ? c.name.trim() : '';
+    if (!trimmedName || trimmedName === 'Unknown Contact' || trimmedName.startsWith('+')) return false;
+    if (trimmedName.replace(/\D/g, '') === rawNum) return false;
+    // Legacy cacheChats / pushName entries copied remote user's notify into name when unsaved
+    if (!c.isPhonebookSaved) {
+        const trimmedNotify = typeof c.notify === 'string' ? c.notify.trim() : '';
+        if (trimmedNotify && trimmedName === trimmedNotify) return false;
+    }
+    return true;
+}
+
+function sanitizeSavedContactsMap(rawMap, currentPhone = '') {
+    const cleanMap = {};
+    if (!rawMap || typeof rawMap !== 'object') return cleanMap;
+    for (const [id, c] of Object.entries(rawMap)) {
+        if (!isValidSavedContactEntry(c, currentPhone)) continue;
+        const rawNum = String(c.number || (c.id ? c.id.split('@')[0] : id.split('@')[0])).replace(/\D/g, '');
+        const normalizedId = `${rawNum}@s.whatsapp.net`;
+        const cleanName = (typeof c.name === 'string' && c.name.trim()) ? c.name.trim() : `+${rawNum}`;
+        cleanMap[normalizedId] = {
+            id: normalizedId,
+            name: cleanName,
+            notify: typeof c.notify === 'string' ? c.notify : '',
+            number: rawNum,
+            isBusiness: !!c.isBusiness,
+            isSavedContact: true,
+            ...(c.isImported ? { isImported: true } : {}),
+            ...(c.isPhonebookSaved ? { isPhonebookSaved: true } : {})
+        };
+    }
+    return cleanMap;
+}
+
+async function syncSavedContactsSnapshot(userClient, email, folderName) {
+    if (!userClient || !userClient.whatsappClient || userClient.snapshotSyncInFlight) return 0;
+    const client = userClient.whatsappClient;
+    if (!client.authState?.creds?.myAppStateKeyId || typeof client.resyncAppState !== 'function') return 0;
+
+    userClient.snapshotSyncInFlight = true;
+    const fallbackMap = sanitizeSavedContactsMap(userClient.contactsMap || {}, userClient.currentPhone || '');
+
+    try {
+        userClient.contactsMap = {};
+        if (client.authState?.keys && typeof client.authState.keys.set === 'function') {
+            await client.authState.keys.set({ 'app-state-sync-version': { critical_unblock_low: null } });
+        } else if (userClient.authKeys && typeof userClient.authKeys.set === 'function') {
+            await userClient.authKeys.set({ 'app-state-sync-version': { critical_unblock_low: null } });
+        }
+        await client.resyncAppState(['critical_unblock_low'], true);
+        await new Promise(resolve => setTimeout(resolve, 350));
+
+        const syncedPhonebook = sanitizeSavedContactsMap(userClient.contactsMap || {}, userClient.currentPhone || '');
+        const syncedCount = Object.keys(syncedPhonebook).length;
+
+        if (syncedCount > 0) {
+            // Preserve manually imported/Google contacts alongside fresh WhatsApp phonebook snapshot
+            const preservedImports = {};
+            for (const [k, v] of Object.entries(fallbackMap)) {
+                if (v && v.isImported && !syncedPhonebook[k]) {
+                    preservedImports[k] = v;
+                }
+            }
+            userClient.contactsMap = { ...preservedImports, ...syncedPhonebook };
+            userClient.contactsVersionMigrated = true;
+            await saveContactsToDisk(email, folderName);
+            console.log(`✅ [Phonebook Snapshot] Synced ${syncedCount} saved phonebook contacts for ${email}`);
+            return Object.keys(userClient.contactsMap).length;
+        } else {
+            // Keep sanitized fallback so we never lose contacts if WhatsApp snapshot returned empty
+            userClient.contactsMap = fallbackMap;
+            if (Object.keys(fallbackMap).length > 0) {
+                userClient.contactsVersionMigrated = true;
+                await saveContactsToDisk(email, folderName);
+            }
+            return Object.keys(fallbackMap).length;
+        }
+    } catch (err) {
+        console.warn(`[syncSavedContactsSnapshot] Snapshot warning for ${email}:`, err.message);
+        userClient.contactsMap = fallbackMap;
+        return Object.keys(fallbackMap).length;
+    } finally {
+        userClient.snapshotSyncInFlight = false;
+    }
+}
+
 async function getContactsForUser(userClient, userEmail = "", { forceRefresh = false } = {}) {
     if (!userClient) return [];
     const currentPhone = userClient.whatsappClient?.user?.id 
         ? userClient.whatsappClient.user.id.split(':')[0].replace(/\D/g, '') 
         : (userClient.currentPhone || '');
 
-    if (forceRefresh) {
-        userClient.contactsMap = {};
-        userClient.contactNames = {};
-    }
-
     if (userClient.lastPhone && currentPhone && userClient.lastPhone !== currentPhone) {
         console.log(`🔄 [Contacts] Phone changed (${userClient.lastPhone} -> ${currentPhone}). Resetting cache.`);
         userClient.contactsMap = {};
         userClient.contactNames = {};
+        userClient.contactsVersionMigrated = false;
     }
     if (currentPhone) {
         userClient.lastPhone = currentPhone;
@@ -443,101 +531,43 @@ async function getContactsForUser(userClient, userEmail = "", { forceRefresh = f
     if (!userClient.contactsMap) userClient.contactsMap = {};
     if (!userClient.contactNames) userClient.contactNames = {};
 
-    // Attempt database restore if memory cache has very few contacts and not force refresh
+    // Restore from MongoDB if memory cache is small (sanitizing out any legacy unsaved group/chat strangers)
     if (!forceRefresh && userEmail && Object.keys(userClient.contactsMap).length < 5 && currentPhone) {
         try {
-            const record = await WhatsAppContact.findOne({ email: userEmail.toLowerCase(), phoneNumber: currentPhone });
-            if (record && record.contacts && typeof record.contacts === "object") {
-                userClient.contactsMap = { ...(record.contacts || {}), ...(userClient.contactsMap || {}) };
-                if (record.contactNames && typeof record.contactNames === "object") {
-                    userClient.contactNames = { ...(record.contactNames || {}), ...(userClient.contactNames || {}) };
+            if (mongoose.connection.readyState === 1) {
+                const record = await WhatsAppContact.findOne({ email: userEmail.toLowerCase(), phoneNumber: currentPhone });
+                if (record && record.contacts && typeof record.contacts === "object") {
+                    const sanitizedDb = sanitizeSavedContactsMap(record.contacts, currentPhone);
+                    userClient.contactsMap = { ...sanitizedDb, ...sanitizeSavedContactsMap(userClient.contactsMap, currentPhone) };
+                    if (record.savedOnlyVersion === SAVED_CONTACTS_CACHE_VERSION) {
+                        userClient.contactsVersionMigrated = true;
+                    }
+                    if (record.contactNames && typeof record.contactNames === "object") {
+                        userClient.contactNames = { ...(record.contactNames || {}), ...(userClient.contactNames || {}) };
+                    }
                 }
             }
         } catch (_) {}
     }
 
-    try {
-        await getGroupsForUser(userClient);
-    } catch (e) {
-        console.error("Failed to fetch groups while extracting contacts", e);
-    }
-    
-    // Auto-extract contacts from fetched groups to ensure a comprehensive list
-    let extractedCount = 0;
-    if (userClient.groupsCache) {
-        Object.values(userClient.groupsCache).forEach(group => {
-            if (Array.isArray(group.participants)) {
-                group.participants.forEach(p => {
-                    if (p && p.id) {
-                        const rawId = p.id;
-                        let effectiveNumber = null;
-                        if (rawId.endsWith('@s.whatsapp.net')) {
-                            effectiveNumber = rawId.split('@')[0].replace(/\D/g, '');
-                        } else if (p.phoneNumber) {
-                            effectiveNumber = String(p.phoneNumber).replace(/\D/g, '');
-                        }
-                        
-                        if (effectiveNumber && effectiveNumber.length >= 7 && effectiveNumber.length <= 15) {
-                            if (currentPhone && effectiveNumber === currentPhone) return; // Skip user's own number
-
-                            const jid = `${effectiveNumber}@s.whatsapp.net`;
-                            if (!userClient.contactsMap[jid]) {
-                                userClient.contactsMap[jid] = {
-                                    id: jid,
-                                    name: `+${effectiveNumber}`,
-                                    notify: '',
-                                    number: effectiveNumber,
-                                    isBusiness: false,
-                                    isSavedContact: false
-                                };
-                                extractedCount++;
-                            }
-                        }
-                    }
-                });
-            }
-        });
-    }
-    if (extractedCount > 0) {
-        console.log(`[getContactsForUser] Extracted ${extractedCount} contacts from groups.`);
-    }
-
+    // Never auto-extract strangers from WhatsApp groups; retain strictly saved / imported contacts
+    userClient.contactsMap = sanitizeSavedContactsMap(userClient.contactsMap, currentPhone);
     const contactsMap = userClient.contactsMap;
-    const contactNames = userClient.contactNames || {};
 
     const list = Object.values(contactsMap).map(c => {
         const rawNum = c.number || (c.id ? c.id.split('@')[0].replace(/\D/g, '') : "");
-        const displayName = (c.name && c.name !== "Unknown Contact" && !c.name.startsWith("+"))
-            ? c.name
-            : (contactNames[c.id] || c.notify || `+${rawNum}`);
         return {
             id: c.id,
-            name: displayName,
+            name: c.name || `+${rawNum}`,
             notify: c.notify || "",
             number: rawNum,
             isBusiness: !!c.isBusiness,
-            isSavedContact: !!(c.name && c.name !== "Unknown Contact" && !c.name.startsWith("+"))
+            isSavedContact: true,
+            ...(c.isImported ? { isImported: true } : {})
         };
     });
 
-    // Filter strictly valid WhatsApp individual phone numbers (7 to 15 digits, no group/broadcast/lid)
-    const filtered = list.filter(c => 
-        c.number && 
-        c.number.length >= 7 && 
-        c.number.length <= 15 && 
-        (!currentPhone || c.number !== currentPhone) &&
-        !c.id.includes('@g.us') && 
-        !c.id.includes('@broadcast') &&
-        !c.id.includes('@lid') &&       
-        !c.id.includes('status')
-    );
-
-    // Sort: Saved contacts first, then alphabetically
-    return filtered.sort((a, b) => {
-        if (a.isSavedContact && !b.isSavedContact) return -1;
-        if (!a.isSavedContact && b.isSavedContact) return 1;
-        return (a.name || "").localeCompare(b.name || "");
-    });
+    return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 }
 
 async function saveContactsToDisk(email, folderName) {
@@ -548,10 +578,14 @@ async function saveContactsToDisk(email, folderName) {
             : (userClients[email].currentPhone || '');
         if (!currentPhone) return;
 
+        const sanitizedMap = sanitizeSavedContactsMap(userClients[email].contactsMap, currentPhone);
+        userClients[email].contactsMap = sanitizedMap;
+
         const filePath = path.join(__dirname, folderName, "contacts.json");
         const payload = {
+            savedOnlyVersion: userClients[email].contactsVersionMigrated ? SAVED_CONTACTS_CACHE_VERSION : 1,
             phoneNumber: currentPhone,
-            contacts: userClients[email].contactsMap,
+            contacts: sanitizedMap,
             contactNames: userClients[email].contactNames || {}
         };
         fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), "utf8");
@@ -559,18 +593,20 @@ async function saveContactsToDisk(email, folderName) {
 
     // Persistent MongoDB Atlas backup (Survives Render server restarts/deploys)
     try {
-        if (email && userClients[email]?.contactsMap && Object.keys(userClients[email].contactsMap).length > 0) {
+        if (email && userClients[email]?.contactsMap && Object.keys(userClients[email].contactsMap).length > 0 && mongoose.connection.readyState === 1) {
             const currentPhone = userClients[email]?.whatsappClient?.user?.id 
                 ? userClients[email].whatsappClient.user.id.split(':')[0].replace(/\D/g, '')
                 : (userClients[email].currentPhone || '');
             if (!currentPhone) return;
 
+            const sanitizedMap = sanitizeSavedContactsMap(userClients[email].contactsMap, currentPhone);
             await WhatsAppContact.findOneAndUpdate(
                 { email: email.toLowerCase(), phoneNumber: currentPhone },
                 {
+                    savedOnlyVersion: userClients[email].contactsVersionMigrated ? SAVED_CONTACTS_CACHE_VERSION : 1,
                     email: email.toLowerCase(),
                     phoneNumber: currentPhone,
-                    contacts: userClients[email].contactsMap,
+                    contacts: sanitizedMap,
                     contactNames: userClients[email].contactNames || {},
                     updatedAt: new Date()
                 },
@@ -597,9 +633,13 @@ async function loadContactsFromDisk(email, folderName, targetPhone = "") {
                     try { fs.unlinkSync(filePath); } catch (_) {}
                 } else if (data.contacts && (filePhone === targetPhone || !filePhone)) {
                     if (!userClients[email]) userClients[email] = {};
-                    userClients[email].contactsMap = data.contacts;
+                    const cleanDisk = sanitizeSavedContactsMap(data.contacts, targetPhone);
+                    userClients[email].contactsMap = cleanDisk;
+                    if (data.savedOnlyVersion === SAVED_CONTACTS_CACHE_VERSION) {
+                        userClients[email].contactsVersionMigrated = true;
+                    }
                     if (!userClients[email].contactNames) userClients[email].contactNames = {};
-                    for (const [id, c] of Object.entries(data.contacts)) {
+                    for (const [id, c] of Object.entries(cleanDisk)) {
                         if (c && c.name) userClients[email].contactNames[id] = c.name;
                     }
                 }
@@ -609,21 +649,40 @@ async function loadContactsFromDisk(email, folderName, targetPhone = "") {
 
     // Load from MongoDB Atlas if disk cache was wiped by server restart/deploy
     try {
-        if (email) {
+        if (email && mongoose.connection.readyState === 1) {
             const record = await WhatsAppContact.findOne({ email: email.toLowerCase(), phoneNumber: targetPhone });
             if (record && record.contacts && typeof record.contacts === "object") {
                 if (!userClients[email]) userClients[email] = {};
-                userClients[email].contactsMap = { ...(record.contacts || {}), ...(userClients[email].contactsMap || {}) };
+                const cleanDb = sanitizeSavedContactsMap(record.contacts, targetPhone);
+                userClients[email].contactsMap = { ...cleanDb, ...sanitizeSavedContactsMap(userClients[email].contactsMap, targetPhone) };
+                if (record.savedOnlyVersion === SAVED_CONTACTS_CACHE_VERSION) {
+                    userClients[email].contactsVersionMigrated = true;
+                }
                 if (record.contactNames && typeof record.contactNames === "object") {
                     userClients[email].contactNames = { ...(record.contactNames || {}), ...(userClients[email].contactNames || {}) };
                 }
-                console.log(`✅ [MongoDB] Restored ${Object.keys(userClients[email].contactsMap).length} contacts for ${email} (phone: ${targetPhone})`);
+                console.log(`✅ [MongoDB] Restored ${Object.keys(userClients[email].contactsMap).length} saved contacts for ${email} (phone: ${targetPhone})`);
             }
         }
     } catch (dbErr) {
         console.warn(`[loadContactsFromDisk] MongoDB load warning for ${email}:`, dbErr.message);
     }
 }
+
+let cachedBaileysVersion = null;
+let cachedBaileysVersionAt = 0;
+const recentQrPairing = new Map();
+
+// Pre-warm Baileys version cache at startup so QR / reconnect never stalls on version lookup
+(async () => {
+    try {
+        const latest = await fetchLatestBaileysVersion();
+        if (latest?.version) {
+            cachedBaileysVersion = latest.version;
+            cachedBaileysVersionAt = Date.now();
+        }
+    } catch (_) {}
+})();
 
 async function startWhatsAppForUser(email) {
     if (!email) return;
@@ -632,10 +691,15 @@ async function startWhatsAppForUser(email) {
         return userClients[email];
     }
 
+    const pairingAge = recentQrPairing.get(email);
+    const isRecentPairing = !!(pairingAge && (Date.now() - pairingAge < 45000));
+    if (!isRecentPairing && pairingAge) recentQrPairing.delete(email);
+
     userClients[email] = {
         whatsappClient: null,
         latestQR: "",
         isWhatsAppAuthenticated: false,
+        pairingComplete: isRecentPairing,
         loading: true,
         contactNames: {},
         contactsMap: {},
@@ -645,19 +709,28 @@ async function startWhatsAppForUser(email) {
     try {
         const folderName = `auth_info_${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
         const { state, saveCreds } = await useMultiFileAuthState(folderName);
+        userClients[email].authKeys = state.keys;
+        const wasAlreadyRegistered = !!(state.creds?.registered && state.creds?.me?.id);
         const savedPhone = state.creds?.me?.id ? state.creds.me.id.split(':')[0].replace(/\D/g, '') : '';
         if (savedPhone) {
             userClients[email].currentPhone = savedPhone;
             userClients[email].lastPhone = savedPhone;
-            await loadContactsFromDisk(email, folderName, savedPhone);
+            // Non-blocking restore so 515 reconnect opens WhatsApp socket immediately
+            loadContactsFromDisk(email, folderName, savedPhone).catch(() => {});
         }
 
-        let version;
-        try {
-            const latest = await fetchLatestBaileysVersion();
-            version = latest?.version;
-        } catch (vErr) {
-            console.warn("⚠️ fetchLatestBaileysVersion fallback:", vErr.message);
+        let version = cachedBaileysVersion;
+        if (!version || Date.now() - cachedBaileysVersionAt > 6 * 60 * 60 * 1000) {
+            try {
+                const latest = await fetchLatestBaileysVersion();
+                if (latest?.version) {
+                    version = latest.version;
+                    cachedBaileysVersion = version;
+                    cachedBaileysVersionAt = Date.now();
+                }
+            } catch (vErr) {
+                console.warn("⚠️ fetchLatestBaileysVersion fallback:", vErr.message);
+            }
         }
 
         const waLogger = pino({ level: "error" });
@@ -673,9 +746,11 @@ async function startWhatsAppForUser(email) {
             msgRetryCounterCache,
             printQRInTerminal: false,
             logger: waLogger,
-            browser: Browsers.ubuntu("Chrome"),
-            syncFullHistory: true,
+            browser: ["Goye", "Chrome", "1.0.0"],
+            syncFullHistory: false,
             markOnlineOnConnect: true,
+            connectTimeoutMs: 20000,
+            defaultQueryTimeoutMs: 15000,
             retryRequestDelayMs: 250,
             maxMsgRetryCount: 5,
             getMessage: async (key) => {
@@ -692,7 +767,26 @@ async function startWhatsAppForUser(email) {
         userClients[email].whatsappClient = client;
         userClients[email].loading = false;
 
-        client.ev.on('creds.update', saveCreds);
+        let emittedPairingReady = false;
+        client.ev.on('creds.update', async () => {
+            try { await saveCreds(); } catch (_) {}
+            if (!emittedPairingReady && !wasAlreadyRegistered && state.creds?.registered && state.creds?.me?.id) {
+                emittedPairingReady = true;
+                const pairedPhone = state.creds.me.id.split(':')[0].replace(/\D/g, '');
+                recentQrPairing.set(email, Date.now());
+                if (userClients[email]) {
+                    userClients[email].pairingComplete = true;
+                    userClients[email].latestQR = "";
+                    userClients[email].currentPhone = pairedPhone;
+                    userClients[email].lastPhone = pairedPhone;
+                }
+                console.log(`⚡ QR linked for ${email} (${pairedPhone}) — opening message config immediately!`);
+                emitToUserSockets(email, "ready", {
+                    message: "WhatsApp Linked Successfully!",
+                    user: { id: pairedPhone, name: state.creds.me.name || '' }
+                });
+            }
+        });
 
         const cacheContacts = (list) => {
             if (!userClients[email] || !Array.isArray(list)) return;
@@ -717,21 +811,33 @@ async function startWhatsAppForUser(email) {
                 const rawNumber = effectiveId.split('@')[0].replace(/\D/g, '');
                 if (!rawNumber || rawNumber.length < 7 || rawNumber.length > 15) continue;
 
-                const name = c.name || c.pushName || c.notify || c.verifiedName || '';
-                if (name) {
-                    userClients[email].contactNames[effectiveId] = name;
+                // Strictly trust c.name (phonebook saved name), NEVER pushName or notify from strangers
+                const savedName = typeof c.name === 'string' ? c.name.trim() : '';
+                const hasSavedName = !!(
+                    savedName &&
+                    savedName !== 'Unknown Contact' &&
+                    !savedName.startsWith('+')
+                );
+
+                const existing = userClients[email].contactsMap[effectiveId];
+                const isAlreadySaved = !!(existing && existing.isSavedContact);
+
+                if (!hasSavedName && !isAlreadySaved) {
+                    continue;
                 }
 
-                const existing = userClients[email].contactsMap[effectiveId] || {};
-                const bestName = c.name || c.pushName || existing.name || c.notify || existing.notify || c.verifiedName || `+${rawNumber}`;
+                const resolvedName = hasSavedName ? savedName : existing.name;
+                userClients[email].contactNames[effectiveId] = resolvedName;
 
                 userClients[email].contactsMap[effectiveId] = {
                     id: effectiveId,
-                    name: bestName,
-                    notify: c.notify || existing.notify || '',
+                    name: resolvedName,
+                    notify: c.notify || existing?.notify || '',
                     number: rawNumber,
-                    isBusiness: !!(c.verifiedName || existing.isBusiness),
-                    isSavedContact: !!(c.name || (existing.name && existing.name !== `+${rawNumber}`))
+                    isBusiness: !!(c.verifiedName || existing?.isBusiness),
+                    isSavedContact: true,
+                    ...(hasSavedName || existing?.isPhonebookSaved ? { isPhonebookSaved: true } : {}),
+                    ...(existing?.isImported ? { isImported: true } : {})
                 };
                 changed = true;
             }
@@ -741,63 +847,9 @@ async function startWhatsAppForUser(email) {
             }
         };
 
-        const cacheChats = (chats) => {
-            if (!userClients[email] || !Array.isArray(chats)) return;
-            if (!userClients[email].contactsMap) userClients[email].contactsMap = {};
-            let changed = false;
-
-            for (const chat of chats) {
-                if (!chat || !chat.id) continue;
-                const id = chat.id;
-                if (!id.endsWith('@s.whatsapp.net')) continue;
-
-                const rawNumber = id.split('@')[0].replace(/\D/g, '');
-                if (!rawNumber || rawNumber.length < 7 || rawNumber.length > 15) continue;
-
-                const name = chat.name || chat.pushName || chat.notify || userClients[email].contactNames?.[id] || '';
-                const existing = userClients[email].contactsMap[id] || {};
-
-                userClients[email].contactsMap[id] = {
-                    id,
-                    name: name || existing.name || `+${rawNumber}`,
-                    notify: chat.notify || existing.notify || '',
-                    number: rawNumber,
-                    isBusiness: !!existing.isBusiness,
-                    isSavedContact: !!(name || existing.isSavedContact)
-                };
-                changed = true;
-            }
-
-            if (changed) {
-                saveContactsToDisk(email, folderName);
-            }
-        };
-
-        client.ev.on('messaging-history.set', ({ contacts, chats, messages, isLatest }) => {
-            console.log(`📥 [messaging-history.set] Received history sync for ${email}: ${contacts?.length || 0} contacts, ${chats?.length || 0} chats`);
+        client.ev.on('messaging-history.set', ({ contacts }) => {
+            console.log(`📥 [messaging-history.set] Received history sync for ${email}: ${contacts?.length || 0} contacts`);
             if (Array.isArray(contacts)) cacheContacts(contacts);
-            if (Array.isArray(chats)) cacheChats(chats);
-            if (Array.isArray(messages)) {
-                for (const m of messages) {
-                    if (m && m.key && m.key.remoteJid && m.key.remoteJid.endsWith('@s.whatsapp.net')) {
-                        const jid = m.key.remoteJid;
-                        const rawNumber = jid.split('@')[0].replace(/\D/g, '');
-                        if (rawNumber && rawNumber.length >= 7 && rawNumber.length <= 15) {
-                            if (!userClients[email].contactsMap[jid]) {
-                                userClients[email].contactsMap[jid] = {
-                                    id: jid,
-                                    name: m.pushName || `+${rawNumber}`,
-                                    notify: m.pushName || '',
-                                    number: rawNumber,
-                                    isBusiness: false,
-                                    isSavedContact: !!m.pushName
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-            saveContactsToDisk(email, folderName);
             fetchAndBroadcastContacts(email, userClients[email]);
         });
 
@@ -805,10 +857,6 @@ async function startWhatsAppForUser(email) {
         client.ev.on('contacts.update', cacheContacts);
         client.ev.on('contacts.set', (update) => {
             if (update && Array.isArray(update.contacts)) cacheContacts(update.contacts);
-        });
-        client.ev.on('chats.upsert', cacheChats);
-        client.ev.on('chats.set', (update) => {
-            if (update && Array.isArray(update.chats)) cacheChats(update.chats);
         });
         const handleIncomingAiMessage = async (m, source = 'upsert') => {
             if (!m || !m.key || !m.key.id) return;
@@ -836,7 +884,7 @@ async function startWhatsAppForUser(email) {
             const myLid = client?.user?.lid ? jidNormalizedUser(client.user.lid) : '';
             const myNumber = myJid ? myJid.split('@')[0].replace(/\D/g, '') : '';
 
-            // Cache contact if phone number or pushName is available
+            // Do not insert unsaved incoming message senders into saved contactsMap
             let rawNumber = targetJid.split('@')[0].replace(/\D/g, '');
             if (targetJid.endsWith('@lid')) {
                 if (m.key.participant) {
@@ -844,17 +892,6 @@ async function startWhatsAppForUser(email) {
                 } else if (userClients[email]?.contactsMap?.[targetJid]?.number) {
                     rawNumber = userClients[email].contactsMap[targetJid].number;
                 }
-            }
-            if (rawNumber && rawNumber.length >= 7 && rawNumber.length <= 15 && m.pushName) {
-                const existing = userClients[email].contactsMap?.[targetJid] || {};
-                userClients[email].contactsMap[targetJid] = {
-                    id: targetJid,
-                    name: (existing.name && !existing.name.startsWith('+')) ? existing.name : (m.pushName || `+${rawNumber}`),
-                    notify: m.pushName || existing.notify || '',
-                    number: rawNumber,
-                    isBusiness: !!existing.isBusiness,
-                    isSavedContact: true
-                };
             }
 
             const customerText = getIncomingMessageText(m.message);
@@ -993,9 +1030,11 @@ async function startWhatsAppForUser(email) {
 
             if (connection === 'open') {
                 console.log(`✅ WhatsApp Authenticated for ${email}!`);
+                recentQrPairing.delete(email);
                 if (userClients[email]) {
                     userClients[email].latestQR = ""; 
                     userClients[email].isWhatsAppAuthenticated = true;
+                    userClients[email].pairingComplete = false;
                     
                     const connectedPhone = client.user?.id ? client.user.id.split(':')[0].replace(/\D/g, '') : '';
                     userClients[email].currentPhone = connectedPhone;
@@ -1006,22 +1045,26 @@ async function startWhatsAppForUser(email) {
                         name: client.user.name || client.user.verifiedName || ''
                     } : null;
 
-                    // Trigger app-state sync to pull contacts from WhatsApp cloud
-                    if (typeof client.resyncAppState === 'function' && Array.isArray(ALL_WA_PATCH_NAMES)) {
-                        client.resyncAppState(ALL_WA_PATCH_NAMES, false).catch(err => {
-                            console.warn('[resyncAppState] Cloud sync notice:', err.message);
-                        });
-                    }
+                    // Emit ready immediately so the message configuration page opens without waiting on sync
+                    emitToUserSockets(email, "ready", { message: "WhatsApp Authenticated Successfully!", user: userInfo });
 
-                    // Ensure contacts from disk/DB match this phone
+                    // Load local/DB contacts immediately; defer cloud snapshot sync slightly so first send isn't queued behind sync traffic
                     loadContactsFromDisk(email, folderName, connectedPhone).then(() => {
-                        emitToUserSockets(email, "ready", { message: "WhatsApp Authenticated Successfully!", user: userInfo });
-
-                        setTimeout(() => {
-                            fetchAndBroadcastGroups(email, userClients[email], { forceRefresh: true });
-                            fetchAndBroadcastContacts(email, userClients[email]);
-                        }, 1200);
-                    });
+                        setTimeout(async () => {
+                            const uc = userClients[email];
+                            if (!uc) return;
+                            const needsSnapshot = !uc.contactsVersionMigrated || Object.keys(uc.contactsMap || {}).length < 5;
+                            if (needsSnapshot) {
+                                await syncSavedContactsSnapshot(uc, email, folderName);
+                            } else if (client.authState?.creds?.myAppStateKeyId && typeof client.resyncAppState === 'function' && Array.isArray(ALL_WA_PATCH_NAMES)) {
+                                client.resyncAppState(ALL_WA_PATCH_NAMES, false).catch(err => {
+                                    console.warn('[resyncAppState] Cloud sync notice:', err.message);
+                                });
+                            }
+                            fetchAndBroadcastGroups(email, uc, { forceRefresh: false });
+                            fetchAndBroadcastContacts(email, uc);
+                        }, 2500);
+                    }).catch(() => {});
                 }
             }
 
@@ -1033,9 +1076,11 @@ async function startWhatsAppForUser(email) {
                     delete userClients[email];
                     startWhatsAppForUser(email);
                 } else {
+                    recentQrPairing.delete(email);
                     if (userClients[email]) {
                         userClients[email].latestQR = ""; 
                         userClients[email].isWhatsAppAuthenticated = false;
+                        userClients[email].pairingComplete = false;
                         emitToUserSockets(email, "logout", "User logged out from phone");
                     }
                     const authPath = path.join(__dirname, folderName);
@@ -1073,15 +1118,17 @@ io.on("connection", (socket) => {
 
         const userClient = userClients[email];
         if (userClient) {
-            if (userClient.isWhatsAppAuthenticated) {
+            if (userClient.isWhatsAppAuthenticated || userClient.pairingComplete) {
                 const client = userClient.whatsappClient;
                 const userInfo = client && client.user ? {
                     id: client.user.id ? client.user.id.split(':')[0] : '',
                     name: client.user.name || client.user.verifiedName || ''
-                } : null;
+                } : (userClient.currentPhone ? { id: userClient.currentPhone, name: '' } : null);
                 socket.emit("ready", { message: "WhatsApp Authenticated Successfully!", user: userInfo });
-                fetchAndBroadcastGroups(email, userClient, { forceRefresh: false });
-                fetchAndBroadcastContacts(email, userClient);
+                if (userClient.isWhatsAppAuthenticated) {
+                    fetchAndBroadcastGroups(email, userClient, { forceRefresh: false });
+                    fetchAndBroadcastContacts(email, userClient);
+                }
             } else if (userClient.latestQR) {
                 socket.emit("qr", userClient.latestQR);
             }
@@ -1107,15 +1154,17 @@ io.on("connection", (socket) => {
         if (!email) return;
         const userClient = userClients[email];
         if (userClient) {
-            if (userClient.isWhatsAppAuthenticated) {
+            if (userClient.isWhatsAppAuthenticated || userClient.pairingComplete) {
                 const client = userClient.whatsappClient;
                 const userInfo = client && client.user ? {
                     id: client.user.id ? client.user.id.split(':')[0] : '',
                     name: client.user.name || client.user.verifiedName || ''
-                } : null;
+                } : (userClient.currentPhone ? { id: userClient.currentPhone, name: '' } : null);
                 socket.emit("ready", { message: "WhatsApp Authenticated Successfully!", user: userInfo });
-                fetchAndBroadcastGroups(email, userClient, { forceRefresh: false });
-                fetchAndBroadcastContacts(email, userClient);
+                if (userClient.isWhatsAppAuthenticated) {
+                    fetchAndBroadcastGroups(email, userClient, { forceRefresh: false });
+                    fetchAndBroadcastContacts(email, userClient);
+                }
             } else if (userClient.latestQR) {
                 socket.emit("qr", userClient.latestQR); 
             }
@@ -1130,10 +1179,12 @@ io.on("connection", (socket) => {
         if (forceResetting) return;
         forceResetting = true;
         
+        recentQrPairing.delete(email);
         console.log(`♻️ Force restarting WhatsApp to generate new QR for ${email}...`);
         const userClient = userClients[email];
         if (userClient) {
             userClient.isWhatsAppAuthenticated = false;
+            userClient.pairingComplete = false;
             userClient.latestQR = "";
             userClient.contactsMap = {};
             userClient.contactNames = {};
@@ -1173,8 +1224,21 @@ io.on("connection", (socket) => {
             return;
         }
         socketToEmail[socket.id] = email;
-        const userClient = userClients[email];
-        
+        let userClient = userClients[email];
+
+        // If the user scanned QR milliseconds ago and 515 reconnect is still completing, wait briefly instead of failing
+        if ((!userClient || !userClient.isWhatsAppAuthenticated) && (userClient?.pairingComplete || recentQrPairing.has(email))) {
+            const waitDeadline = Date.now() + 15000;
+            while (Date.now() < waitDeadline) {
+                const uc = userClients[email];
+                if (uc && uc.isWhatsAppAuthenticated && uc.whatsappClient) {
+                    userClient = uc;
+                    break;
+                }
+                await new Promise(r => setTimeout(r, 250));
+            }
+        }
+
         if (!userClient || !userClient.isWhatsAppAuthenticated || !userClient.whatsappClient) {
             console.log(`❌ WhatsApp not authenticated for email: ${email}`);
             if (typeof callback === "function") {
@@ -1185,8 +1249,8 @@ io.on("connection", (socket) => {
 
         const whatsappClient = userClient.whatsappClient;
         const { numbers, text, media, delay } = data;
-        const userDelay = delay !== undefined ? Number(delay) : 3;
-        const delayMs = Math.max(3000, Math.min(60000, (isNaN(userDelay) || userDelay <= 0 ? 3 : userDelay) * 1000));
+        const userDelay = delay !== undefined ? Number(delay) : 2;
+        const delayMs = Math.max(1500, Math.min(60000, (isNaN(userDelay) || userDelay <= 0 ? 2 : userDelay) * 1000));
         console.log(`📥 [Bulk Send] ${numbers ? numbers.length : 0} numbers for ${email} | Delay: ${delayMs / 1000}s`);
 
         let isSubscribed = false;
@@ -1224,7 +1288,9 @@ io.on("connection", (socket) => {
         
         socket.emit("bulk_progress_start", { total: numbersToSend.length });
 
-        for (const num of numbersToSend) {
+        for (let idx = 0; idx < numbersToSend.length; idx++) {
+            const num = numbersToSend[idx];
+            const hasMoreNumbers = idx < numbersToSend.length - 1;
             if (num && String(num).trim() !== "") {
                 validNumbersCount++;
                 let cleanNum = String(num).replace(/\D/g, '');
@@ -1253,14 +1319,9 @@ io.on("connection", (socket) => {
                         continue;
                     }
 
-                    // Pre-handshake Signal encryption session to eliminate "Waiting for this message"
-                    try {
-                        await whatsappClient.presenceSubscribe(targetJid);
-                        await whatsappClient.sendPresenceUpdate('composing', targetJid);
-                        await new Promise(resolve => setTimeout(resolve, 800));
-                    } catch (pErr) {
-                        console.warn(`[Handshake] Presence notice for ${num}:`, pErr.message);
-                    }
+                    // Non-blocking presence hint so message dispatch doesn't stall behind presence IQ waits
+                    whatsappClient.presenceSubscribe(targetJid).catch(() => {});
+                    whatsappClient.sendPresenceUpdate('composing', targetJid).catch(() => {});
 
                     const mediaItems = Array.isArray(media) ? media : (media && media.data ? [media] : []);
                     
@@ -1331,23 +1392,23 @@ io.on("connection", (socket) => {
                             userClient.messageStore[sentResult.key.id] = sentResult.message;
                         }
                     }
-                    try { await whatsappClient.sendPresenceUpdate('paused', targetJid); } catch (e) {}
+                    whatsappClient.sendPresenceUpdate('paused', targetJid).catch(() => {});
                     console.log(`✅ Message sent to ${num}`);
-                    try {
-                        await MessageHistory.create({
-                            email: email || "user@goye.com",
-                            phone: String(num).trim(),
-                            message: text || (media && media.filename ? `[Media] ${media.filename}` : "WhatsApp Message"),
-                            status: "Sent",
-                            deviceName: "Goye Web",
-                            sentAt: new Date()
-                        });
-                    } catch (histErr) {
-                        console.error("MessageHistory save error:", histErr.message);
-                    }
                     socket.emit("bulk_progress_update", { status: "sent", number: num });
                     successCount++;
-                    await new Promise(resolve => setTimeout(resolve, delayMs));
+                    MessageHistory.create({
+                        email: email || "user@goye.com",
+                        phone: String(num).trim(),
+                        message: text || (media && media.filename ? `[Media] ${media.filename}` : "WhatsApp Message"),
+                        status: "Sent",
+                        deviceName: "Goye Web",
+                        sentAt: new Date()
+                    }).catch((histErr) => {
+                        console.error("MessageHistory save error:", histErr.message);
+                    });
+                    if (hasMoreNumbers) {
+                        await new Promise(resolve => setTimeout(resolve, delayMs));
+                    }
                 } catch (error) {
                     console.error(`❌ Failed to send to ${num}`, error);
                     let reason = error.message || "Unable to send message. Please try again.";
@@ -1441,25 +1502,15 @@ io.on("connection", (socket) => {
             return;
         }
 
-        console.log(`🔎 [get_contacts] Fetching WhatsApp individual contacts for ${email}...`);
+        console.log(`🔎 [get_contacts] Fetching WhatsApp saved contacts for ${email}...`);
         try {
-            // First ensure groups are fetched, so we can extract all group participants as contacts
-            try {
-                await getGroupsForUser(userClient, { forceRefresh: false });
-            } catch (groupErr) {
-                console.warn(`[get_contacts] Could not pre-fetch groups for contact extraction:`, groupErr.message);
-            }
-
             const forceRefresh = Boolean(data && data.forceRefresh);
-            if (forceRefresh && typeof userClient.whatsappClient?.resyncAppState === 'function' && Array.isArray(ALL_WA_PATCH_NAMES)) {
-                try {
-                    await userClient.whatsappClient.resyncAppState(ALL_WA_PATCH_NAMES, false);
-                } catch (syncErr) {
-                    console.warn(`[get_contacts] resyncAppState warning:`, syncErr.message);
-                }
+            const folderName = `auth_info_${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
+            if (forceRefresh || !userClient.contactsVersionMigrated || Object.keys(userClient.contactsMap || {}).length === 0) {
+                await syncSavedContactsSnapshot(userClient, email, folderName);
             }
             const contactsList = await getContactsForUser(userClient, email, { forceRefresh });
-            console.log(`📋 [get_contacts] Contacts found for ${email} (forceRefresh=${forceRefresh}): ${contactsList.length}`);
+            console.log(`📋 [get_contacts] Saved contacts found for ${email} (forceRefresh=${forceRefresh}): ${contactsList.length}`);
             socket.emit("contacts_list", { success: true, contacts: contactsList });
         } catch (err) {
             console.error(`❌ [get_contacts] Error fetching contacts for ${email}:`, err);
@@ -1754,7 +1805,7 @@ function scheduleJob(scheduleDoc) {
                     try {
                         await whatsappClient.presenceSubscribe(targetJid);
                         await whatsappClient.sendPresenceUpdate('composing', targetJid);
-                        await new Promise(resolve => setTimeout(resolve, 800));
+                        await new Promise(resolve => setTimeout(resolve, 250));
                     } catch (pErr) {}
 
                     const schedMedia = scheduleDoc.media;
@@ -3856,7 +3907,8 @@ app.post('/api/contacts/import', async (req, res) => {
                     notify: '',
                     number: rawNum,
                     isBusiness: false,
-                    isSavedContact: true
+                    isSavedContact: true,
+                    isImported: true
                 };
                 importedCount++;
             }
@@ -3982,7 +4034,8 @@ app.post('/api/google-contacts/fetch', async (req, res) => {
                     notify: '',
                     number: rawNum,
                     isBusiness: false,
-                    isSavedContact: true
+                    isSavedContact: true,
+                    isImported: true
                 };
                 importedCount++;
             }

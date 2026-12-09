@@ -427,21 +427,19 @@ export default function WhatsAppAuth() {
         if (socket.connected) {
             handleConnect();
         }
-        socket.on("qr", (qr) => setQrCode(qr));
+        const handleQr = (qr) => setQrCode(qr);
+        socket.on("qr", handleQr);
         
         socket.on("ready", (data) => {
+            setStartClicked(true);
             setIsAuthenticated(true);
+            setQrCode("");
+            setShowFormOnly(true);
+            messagesRequestedRef.current = false;
             localStorage.setItem("whatsappConnected", "true");
             window.dispatchEvent(new Event("whatsappConnectionChanged"));
             if (data && data.user) {
                 setConnectedUser(data.user);
-            }
-            // If this "ready" was in response to opening the Messages page
-            // from the Navbar (existing session), skip the Success screen
-            // and go straight to the chat/messages panel.
-            if (messagesRequestedRef.current) {
-                setShowFormOnly(true);
-                messagesRequestedRef.current = false;
             }
         });
 
@@ -586,6 +584,7 @@ export default function WhatsAppAuth() {
             socket.off("connect", handleConnect);
             socket.off("disconnect", handleDisconnect);
             socket.off("connect_error", handleConnectError);
+            socket.off("qr", handleQr);
             socket.off("ready");
             socket.off("logout");
             socket.off("bulk_progress_start", handleBulkProgressStart);
@@ -597,8 +596,7 @@ export default function WhatsAppAuth() {
     // Timer to transition from "Success" screen to "Message Configuration"
     useEffect(() => {
         if (startClicked && isAuthenticated && !showFormOnly) {
-            const timer = setTimeout(() => setShowFormOnly(true), 2500);
-            return () => clearTimeout(timer);
+            setShowFormOnly(true);
         }
     }, [startClicked, isAuthenticated, showFormOnly]);
 
@@ -1035,8 +1033,8 @@ export default function WhatsAppAuth() {
         if (isAuthenticated) {
             setShowFormOnly(true);
         } else {
-            setQrCode("");
-            socket.emit("request_new_qr");
+            const em = getActiveEmail();
+            if (em) socket.emit("register_email", em);
             socket.emit("check_status");
         }
     };
@@ -1740,7 +1738,7 @@ A free, fast, and reliable WhatsApp bulk messaging software for businesses and t
 
                     {/* 4. Form Panel */}
                     {startClicked && (isAuthenticated || showFormOnly || isLockedOut) && (
-                        <div className={`p-3 sm:p-7 md:p-9 w-full flex flex-col transition-all duration-700 ease-in-out relative z-10 ${(showFormOnly || isLockedOut) ? 'w-full opacity-100 translate-x-0' : 'md:w-2/3 opacity-0 translate-x-10'}`}>
+                        <div className={`p-3 sm:p-7 md:p-9 w-full flex flex-col transition-all duration-200 ease-out relative z-10 ${(showFormOnly || isLockedOut) ? 'w-full opacity-100 translate-x-0' : 'md:w-2/3 opacity-0 translate-x-10'}`}>
 
                             {/* WhatsApp Status Banner */}
                             <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 bg-gradient-to-r from-[#14261d]/90 via-[#183124]/90 to-[#14261d]/90 border border-[#25D366]/30 rounded-2xl px-3.5 py-3 sm:px-5 sm:py-3.5 mb-5 sm:mb-7 shadow-[0_4px_20px_rgba(0,0,0,0.3)] backdrop-blur-xl">

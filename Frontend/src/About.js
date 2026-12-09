@@ -262,7 +262,7 @@ export default function About() {
             const planName = (modalPlan && planDetails[modalPlan] && planDetails[modalPlan].name) || "One Day";
             const planPrice = (modalPlan && planDetails[modalPlan] && planDetails[modalPlan].price) || "₹49";
 
-            const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://goyeorg-mije.onrender.com';
+            const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://goye-2hgo.onrender.com';
             const response = await fetch(`${apiBaseUrl}/api/subscription-requests`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1506,7 +1506,7 @@ export default function About() {
                                         onSubmit={async (e) => {
                                             e.preventDefault();
                                             try {
-                                                const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://goyeorg-mije.onrender.com';
+                                                const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://goye-2hgo.onrender.com';
                                                 const response = await fetch(`${apiBaseUrl}/api/subscription-requests`, {
                                                     method: 'POST',
                                                     headers: { 'Content-Type': 'application/json' },

@@ -6,7 +6,7 @@ import {
 } from "react-icons/fa";
 import { AuthCornerWelcomeBadges } from "../User-Component/ChristmasSideStickers";
 
-const API_BASE_URL = (process.env.REACT_APP_API_URL || "https://goyeorg-mije.onrender.com").replace(/\/+$/, "");
+const API_BASE_URL = (process.env.REACT_APP_API_URL || "https://goye-2hgo.onrender.com").replace(/\/+$/, "");
 
 const initialForm = {
   name: "",
