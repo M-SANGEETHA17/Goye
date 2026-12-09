@@ -348,6 +348,37 @@ async function resolveWhatsAppTarget(whatsappClient, formattedNumber, label = ""
     return { existsOnWA, targetJid };
 }
 
+/**
+ * Sends a WhatsApp message with automatic LID/PN fallback if Baileys throws bad-request.
+ */
+async function sendWhatsAppMessageWithFallback(whatsappClient, targetJid, formattedNumber, payload, label = "") {
+    try {
+        return await whatsappClient.sendMessage(targetJid, payload);
+    } catch (err) {
+        const msg = String(err?.message || '').toLowerCase();
+        if (!msg.includes('bad-request')) {
+            throw err;
+        }
+        console.warn(`⚠️ [Send Fallback] bad-request on ${targetJid} for ${label}, trying LID/PN fallback...`, err?.output || err?.data || '');
+        const candidates = [];
+        try {
+            const lid = await whatsappClient.signalRepository?.lidMapping?.getLIDForPN?.(targetJid);
+            if (lid && lid !== targetJid) candidates.push(lid);
+        } catch (_) {}
+        if (formattedNumber && formattedNumber !== targetJid) {
+            candidates.push(formattedNumber);
+        }
+        for (const altJid of candidates) {
+            try {
+                return await whatsappClient.sendMessage(altJid, payload);
+            } catch (altErr) {
+                console.warn(`⚠️ [Send Fallback] retry on ${altJid} failed:`, altErr?.message);
+            }
+        }
+        throw err;
+    }
+}
+
 async function fetchGroupsWithRetry(client, { attempts = 2, delayMs = 1000, timeoutMs = 8000 } = {}) {
     let lastErr;
     for (let i = 0; i < attempts; i++) {
@@ -1280,7 +1311,7 @@ io.on("connection", (socket) => {
                                     fileName: item.filename || 'document.pdf' 
                                 };
                             }
-                            const sentResult = await whatsappClient.sendMessage(targetJid, mediaMessage);
+                            const sentResult = await sendWhatsAppMessageWithFallback(whatsappClient, targetJid, formattedNumber, mediaMessage, num);
                             if (sentResult && sentResult.key && sentResult.key.id && userClient && userClient.messageStore) {
                                 userClient.messageStore[sentResult.key.id] = sentResult.message;
                             }
@@ -1295,7 +1326,7 @@ io.on("connection", (socket) => {
                         if (!cleanText) {
                             throw new Error("Message text is empty");
                         }
-                        const sentResult = await whatsappClient.sendMessage(targetJid, { text: cleanText });
+                        const sentResult = await sendWhatsAppMessageWithFallback(whatsappClient, targetJid, formattedNumber, { text: cleanText }, num);
                         if (sentResult && sentResult.key && sentResult.key.id && userClient && userClient.messageStore) {
                             userClient.messageStore[sentResult.key.id] = sentResult.message;
                         }
@@ -1776,7 +1807,7 @@ function scheduleJob(scheduleDoc) {
                                     fileName: item.filename || 'document.pdf' 
                                 };
                             }
-                            const sentResult = await whatsappClient.sendMessage(targetJid, mediaMessage);
+                            const sentResult = await sendWhatsAppMessageWithFallback(whatsappClient, targetJid, formattedNumber, mediaMessage, num);
                             if (sentResult && sentResult.key && sentResult.key.id && userClients[email] && userClients[email].messageStore) {
                                 userClients[email].messageStore[sentResult.key.id] = sentResult.message;
                             }
@@ -1791,7 +1822,7 @@ function scheduleJob(scheduleDoc) {
                         if (!cleanText) {
                             throw new Error("Scheduled message text is empty");
                         }
-                        const sentResult = await whatsappClient.sendMessage(targetJid, { text: cleanText });
+                        const sentResult = await sendWhatsAppMessageWithFallback(whatsappClient, targetJid, formattedNumber, { text: cleanText }, num);
                         if (sentResult && sentResult.key && sentResult.key.id && userClients[email] && userClients[email].messageStore) {
                             userClients[email].messageStore[sentResult.key.id] = sentResult.message;
                         }
